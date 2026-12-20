@@ -47,7 +47,25 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   const [order, setOrderState] = useState<(number | null)[]>(() => {
     try { return reconcile(JSON.parse(localStorage.getItem(orderKey) || 'null'), rackTiles); } catch { return reconcile(null, rackTiles); }
   });
-  useEffect(() => { setOrderState((o) => reconcile(o, rackTiles)); }, [rackKey, hand.handNumber]);
+  useEffect(() => {
+    const pending = pendingDrawSlot.current;
+    if (pending) {
+      const added = rackTiles.find((tile) => !pending.before.has(tile.id));
+      if (added) {
+        const next = reconcile(orderRef.current, rackTiles);
+        const from = next.indexOf(added.id);
+        const target = Math.max(0, Math.min(29, pending.slot));
+        if (from >= 0 && from !== target) {
+          next.splice(from, 1);
+          next.splice(target, 0, added.id);
+          setOrder(next);
+        }
+        pendingDrawSlot.current = null;
+      }
+    }
+    previousRackIds.current = new Set(rackTiles.map((tile) => tile.id));
+    setOrderState((o) => reconcile(o, rackTiles));
+  }, [rackKey, hand.handNumber]);
   const setOrder = useCallback((o: (number | null)[]) => { setOrderState(o); try { localStorage.setItem(orderKey, JSON.stringify(o)); } catch {} }, [orderKey]);
 
   // ---- ui state ----
@@ -65,6 +83,8 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   stageRef.current = stage;
   const orderRef = useRef(order);
   orderRef.current = order;
+  const pendingDrawSlot = useRef<{ slot: number; before: Set<number> } | null>(null);
+  const previousRackIds = useRef(new Set(rackTiles.map((tile) => tile.id)));
 
   useEffect(() => { setSelectedId(null); setStage(null); }, [hand.handNumber, hand.turnIndex]);
   useEffect(() => { // drop staged/selected tiles that left the rack
@@ -91,14 +111,14 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     if (hand.phase === 'finished') {
       if (view.status === 'playing' && view.nextHandAt && now > view.nextHandAt + 300) {
         const key = `next-${hand.handNumber}`;
-        if (fired.current !== key && (mySeat === hand.dealerSeat || now > view.nextHandAt + 3000)) { fired.current = key; play({ type: 'nextHand' }, true); }
+        if (fired.current !== key && (mySeat === hand.dealerSeat || now > view.nextHandAt + 3000)) { void play({ type: 'nextHand' }, true).then((ok) => { if (ok) fired.current = key; }); }
       }
       return;
     }
     const grace = hand.turnSeat === mySeat ? 700 : 3500;
     if (now > hand.turnDeadline + grace) {
       const key = `to-${hand.handNumber}-${hand.turnIndex}`;
-      if (fired.current !== key) { fired.current = key; play({ type: 'timeout' }, true); }
+      if (fired.current !== key) { void play({ type: 'timeout' }, true).then((ok) => { if (ok) fired.current = key; }); }
     }
   }, [now, hand.phase, hand.turnDeadline, hand.turnIndex, hand.handNumber, view.nextHandAt, view.status, seated, mySeat]);
 
@@ -214,7 +234,10 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       if (!d) return;
       setD(null);
       if (d.source === 'deck' || d.source === 'side') {
-        if (myTurn && hand.phase === 'draw') void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' });
+        if (myTurn && hand.phase === 'draw') {
+          if (d.active && d.overSlot !== null) pendingDrawSlot.current = { slot: d.overSlot, before: new Set(rackTiles.map((tile) => tile.id)) };
+          void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' }).then((ok) => { if (!ok) pendingDrawSlot.current = null; });
+        }
         return;
       }
       if (!d.active) return;
