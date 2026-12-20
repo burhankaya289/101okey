@@ -12,38 +12,59 @@ export function Menu({ user }: { user: User }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const run = async (kind: string, fn: () => Promise<{ tableId: string }>) => {
     setBusy(kind); setError(null); setStoredName(name);
     try { const r = await fn(); nav(`/t/${r.tableId}`); }
     catch (e) { setError(errMessage(e)); }
     finally { setBusy(null); }
   };
-
   return (
-    <div className="page">
-      <div className="column">
-        <h1 className="wordmark">101</h1>
-        <p className="tagline">{t('app.tagline')}</p>
-        <label className="field">
-          <span>{t('menu.name')}</span>
-          <input className="input" value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder={t('menu.namePlaceholder')} />
-        </label>
-        <div className="stack">
-          <button className="tbtn big" disabled={!!busy} onClick={() => run('find', () => api.findTable({ name }))}>
-            {t('menu.find')}<small>{t('menu.findHint')}</small>
-          </button>
-          <button className="tbtn big" disabled={!!busy} onClick={() => { setStoredName(name); nav('/create'); }}>
-            {t('menu.create')}<small>{t('menu.createHint')}</small>
-          </button>
-          <div className="row" style={{ marginTop: 8 }}>
-            <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={t('menu.joinCode')} maxLength={6} style={{ letterSpacing: '0.15em', fontWeight: 600 }} />
-            <button className="tbtn ghost" disabled={!!busy || code.length < 6} onClick={() => run('join', () => api.joinTable({ name, code }))}>{t('menu.join')}</button>
+    <main className="page home-page">
+      <div className="home-shell">
+        <header className="home-header">
+          <div className="brand-mark"><span>101</span><i>OKEY</i></div>
+          <div className="online-pill"><span /> CANLI OYUN</div>
+        </header>
+        <section className="hero-panel">
+          <div className="hero-copy">
+            <div className="eyebrow">ARKADAŞLARINLA • HER ZAMAN • HER YERDE</div>
+            <h1>101 Okey<br /><em>heyecanı başlasın!</em></h1>
+            <p>Masana geç, taşlarını diz ve 101'e ilk sen açıl.</p>
+            <div className="hero-tags"><span>✦ Ücretsiz başla</span><span>♟ 4 kişilik masalar</span></div>
           </div>
-        </div>
-        {error && <div className="error">{error}</div>}
-        <p className="muted small" style={{ marginTop: 32 }}>{t('menu.guest')} · {user.uid.slice(0, 6)}</p>
+          <div className="hero-art" aria-hidden="true">
+            <div className="art-glow" />
+            <div className="art-tile tile-a"><b>7</b><small>●</small></div>
+            <div className="art-tile tile-b"><b>8</b><small>●</small></div>
+            <div className="art-tile tile-c"><b>9</b><small>●</small></div>
+            <div className="art-spark">✦</div>
+          </div>
+        </section>
+        <section className="home-content">
+          <div className="home-section-title"><div><span>OYUNA KATIL</span><h2>Nasıl oynamak istersin?</h2></div><div className="section-spark">✦</div></div>
+          <label className="field home-name-field">
+            <span>OYUNCU ADIN</span>
+            <input className="input" value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder={t('menu.namePlaceholder')} />
+          </label>
+          <div className="home-actions">
+            <button className="home-action action-quick" disabled={!!busy} onClick={() => run('find', () => api.findTable({ name }))}>
+              <span className="action-icon">⚡</span><span className="action-copy"><b>{busy === 'find' ? 'Masa aranıyor…' : 'Hemen Oyna'}</b><small>Rastgele bir masaya katıl</small></span><span className="action-arrow">›</span>
+            </button>
+            <button className="home-action action-create" disabled={!!busy} onClick={() => { setStoredName(name); nav('/create'); }}>
+              <span className="action-icon">＋</span><span className="action-copy"><b>Masa Kur</b><small>Kendi oyun kurallarını seç</small></span><span className="action-arrow">›</span>
+            </button>
+          </div>
+          <div className="join-panel">
+            <div className="join-heading"><span className="join-icon">♧</span><div><b>Arkadaşına Katıl</b><small>Paylaşılan masa kodunu gir</small></div></div>
+            <div className="join-controls">
+              <input className="input" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="6 HANELİ MASA KODU" maxLength={6} />
+              <button className="join-button" disabled={!!busy || code.length < 6} onClick={() => run('join', () => api.joinTable({ name, code }))}>{busy === 'join' ? '…' : 'Katıl'}</button>
+            </div>
+          </div>
+          {error && <div className="error">{error}</div>}
+          <footer className="home-footer"><span>{t('menu.guest')}</span><span>OYUNCU ID · {user.uid.slice(0, 6).toUpperCase()}</span></footer>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
