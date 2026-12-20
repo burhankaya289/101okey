@@ -56,14 +56,14 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
         const from = next.indexOf(added.id);
         const target = Math.max(0, Math.min(29, pending.slot));
         if (from >= 0 && from !== target) {
-          next.splice(from, 1);
-          next.splice(target, 0, added.id);
+          const displaced = next[target] ?? null;
+          next[target] = added.id;
+          next[from] = displaced;
           setOrder(next);
         }
         pendingDrawSlot.current = null;
       }
     }
-    previousRackIds.current = new Set(rackTiles.map((tile) => tile.id));
     setOrderState((o) => reconcile(o, rackTiles));
   }, [rackKey, hand.handNumber]);
   const setOrder = useCallback((o: (number | null)[]) => { setOrderState(o); try { localStorage.setItem(orderKey, JSON.stringify(o)); } catch {} }, [orderKey]);
@@ -84,7 +84,6 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   const orderRef = useRef(order);
   orderRef.current = order;
   const pendingDrawSlot = useRef<{ slot: number; before: Set<number> } | null>(null);
-  const previousRackIds = useRef(new Set(rackTiles.map((tile) => tile.id)));
 
   useEffect(() => { setSelectedId(null); setStage(null); }, [hand.handNumber, hand.turnIndex]);
   useEffect(() => { // drop staged/selected tiles that left the rack
