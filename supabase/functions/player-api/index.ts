@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { startMatch, applyAction } from "./engine/turn.ts";
 import { publicView, privateView } from "./engine/views.ts";
+import { faceValue } from "./engine/tiles.ts";
 import { DEFAULT_SETTINGS, type Action, type MatchState, type SeatInfo, type TableSettings } from "./engine/types.ts";
 
 const cors = {
@@ -81,7 +82,11 @@ Deno.serve(async (req: Request) => {
       if (match.hand.phase === 'draw') applyAction(match, { type: 'draw' }, { now: Date.now(), seat });
       if (match.hand.phase === 'act') {
         const rack = match.hand.players[seat].rack;
-        const discard = [...rack].sort((x, y) => (y.number || 0) - (x.number || 0))[0];
+        // Bots shed low-value tiles, but vary their choice instead of repeating a fixed sort.
+        const ranked = rack.slice().sort((x, y) => faceValue(x, match.hand!.okey) - faceValue(y, match.hand!.okey));
+        const safePool = ranked.filter((tile) => faceValue(tile, match.hand!.okey) <= 8);
+        const pool = safePool.length ? safePool : ranked.slice(0, Math.max(1, Math.ceil(ranked.length * 0.65)));
+        const discard = pool[Math.floor(Math.random() * pool.length)];
         if (discard) applyAction(match, { type: 'discard', tileId: discard.id }, { now: Date.now(), seat });
       }
     }
@@ -133,7 +138,12 @@ Deno.serve(async (req: Request) => {
         const settings = sanitizeSettings(payload.settings);
         const { data, error } = await userClient.rpc("create_game_table", { p_name: payload.name, p_settings: settings, p_is_public: false });
         if (error) throw error;
-        const bots = ["MaviBot", "ZekiBot", "UstaBot"].map((name) => ({ uid: crypto.randomUUID(), name, isBot: true }));
+        const names = ["Ahmet", "Mehmet", "Emre", "Burak", "Mert", "Kerem", "Can", "Eren", "Yusuf", "Onur", "Kaan", "Furkan", "Serkan", "Tolga", "Berk", "Oğuz"];
+        for (let i = names.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [names[i], names[j]] = [names[j], names[i]];
+        }
+        const bots = names.slice(0, 3).map((name) => ({ uid: crypto.randomUUID(), name, isBot: true }));
         const { data: created, error: getError } = await admin.from("game_tables").select("seats").eq("id", data.tableId).single();
         if (getError || !created) throw getError ?? new Error("TABLE_NOT_FOUND");
         const { error: updateError } = await admin.from("game_tables").update({ seats: [...created.seats, ...bots], seat_count: 4 }).eq("id", data.tableId);
