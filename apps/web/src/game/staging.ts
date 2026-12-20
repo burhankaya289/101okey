@@ -34,7 +34,7 @@ function setPossible(tiles: Pick[], ctx: MeldContext): boolean {
 }
 
 export function groupPossible(tiles: Pick[], ctx: MeldContext): boolean {
-  return tiles.length === 0 || runPossible(tiles, ctx) || setPossible(tiles, ctx);
+  return tiles.length === 0 || (tiles.length === 2 && !!buildSlots('pair', tiles, ctx)) || runPossible(tiles, ctx) || setPossible(tiles, ctx);
 }
 
 /** Try to add a tile to a group: back first, then front. Returns the new group or null. */
