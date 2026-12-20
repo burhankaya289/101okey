@@ -160,7 +160,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   rules: { k1: false, k2: false, k3: false, k4: false, k5: false, k6: false, k7: false, k8: false, k9: false, k10: false },
 };
 
-export interface SeatInfo { uid: string; name: string }
+export interface SeatInfo { uid: string; name: string; isBot?: boolean }
 
 export interface MatchState {
   settings: TableSettings;
