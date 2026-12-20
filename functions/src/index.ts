@@ -1,12 +1,14 @@
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
+import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import {
   DEFAULT_SETTINGS, EngineError, applyAction, privateView, publicView, startMatch,
   type Action, type MatchState, type SeatInfo, type TableSettings,
 } from '@okey101/engine';
 import type { CreateTableReq, FindTableReq, JoinTableReq, LeaveTableReq, PlayActionReq, TableDoc } from '@okey101/shared';
+import { decideBotAction } from './bot';
 
 initializeApp();
 setGlobalOptions({ region: 'europe-west1', maxInstances: 20 });
@@ -118,6 +120,29 @@ export const createTable = onCall(async (req: CallableRequest<CreateTableReq>) =
   return { tableId: ref.id, code };
 });
 
+/** Create a private solo table with three server-controlled AI opponents. */
+export const createBotTable = onCall(async (req: CallableRequest<{ name: string }>) => {
+  const uid = uidOf(req);
+  const name = cleanName(req.data?.name);
+  const now = Date.now();
+  const ref = tables.doc();
+  const seats: SeatInfo[] = [
+    { uid, name },
+    { uid: `bot:${ref.id}:1`, name: 'Mavi Bot' },
+    { uid: `bot:${ref.id}:2`, name: 'Pembe Bot' },
+    { uid: `bot:${ref.id}:3`, name: 'Mor Bot' },
+  ];
+  const settings = DEFAULT_SETTINGS;
+  const doc: TableDoc = {
+    code: randomCode(), isPublic: false, status: 'playing', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
+    settings, seats, seatCount: 4, viewJson: null,
+  };
+  await ref.set(doc);
+  const match = startMatch(settings, seats, (Math.random() * 2 ** 32) >>> 0, now);
+  await db.runTransaction(async (tx) => writeMatch(tx, ref.id, match, now));
+  return { tableId: ref.id, code: doc.code };
+});
+
 export const joinTable = onCall(async (req: CallableRequest<JoinTableReq>) => {
   const uid = uidOf(req);
   const name = cleanName(req.data?.name);
@@ -202,5 +227,45 @@ export const playAction = onCall(async (req: CallableRequest<PlayActionReq>) => 
   }
   return { ok: true, serverNow: Date.now() };
 });
+
+/**
+ * React to table changes and advance one AI move at a time.
+ * Each bot move writes the next table version, which schedules the following turn.
+ */
+export const runBotTurn = onDocumentUpdated(
+  { document: 'tables/{tableId}', region: 'europe-west1', retry: true },
+  async (event) => {
+    const after = event.data?.after.data() as TableDoc | undefined;
+    if (!after || after.status !== 'playing' || !after.seats.some((seat) => seat.uid.startsWith('bot:'))) return;
+    const tableId = event.params.tableId;
+    const secretRef = tables.doc(tableId).collection('secret').doc('state');
+    const initial = await secretRef.get();
+    if (!initial.exists) return;
+    const initialMatch = JSON.parse(initial.get('json') as string) as MatchState;
+    if (initialMatch.hand?.phase === 'finished' && initialMatch.nextHandAt) {
+      const wait = Math.min(11000, Math.max(0, initialMatch.nextHandAt - Date.now() + 100));
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+    await db.runTransaction(async (tx) => {
+      const match = await readMatch(tx, tableId);
+      if (match.status !== 'playing' || !match.hand) return;
+      const now = Date.now();
+      if (match.hand.phase === 'finished') {
+        if (!match.nextHandAt || now < match.nextHandAt) return;
+        applyAction(match, { type: 'nextHand' }, { now, seat: null });
+      } else {
+        const seat = match.hand.turnSeat;
+        if (!match.seats[seat]?.uid.startsWith('bot:')) return;
+        try {
+          applyAction(match, decideBotAction(match, seat), { now, seat });
+        } catch (error) {
+          console.warn('Bot action fell back to timeout', { tableId, seat, error });
+          applyAction(match, { type: 'timeout' }, { now, seat: null });
+        }
+      }
+      writeMatch(tx, tableId, match, now);
+    });
+  },
+);
 
 export const _internal = { FieldValue };
