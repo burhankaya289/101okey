@@ -81,9 +81,6 @@ export function Menu({ user }: { user: AppUser }) {
             <button className="home-action action-create" disabled={!!busy} onClick={() => { setStoredName(name); nav('/create'); }}>
               <span className="action-icon">＋</span><span className="action-copy"><b>Masa Kur</b><small>Kendi oyun kurallarını seç</small></span><span className="action-arrow">›</span>
             </button>
-            <button className="home-action action-bot" disabled={!!busy} onClick={() => run('bot', () => api.createBotTable({ name }))}>
-              <span className="action-icon">🤖</span><span className="action-copy"><b>{busy === 'bot' ? 'Bot masası hazırlanıyor…' : 'Botlara Karşı Oyna'}</b><small>3 yapay zekâ rakibe karşı tek başına oyna</small></span><span className="action-arrow">›</span>
-            </button>
           </div>
           <div className="join-panel">
             <div className="join-heading"><span className="join-icon">♧</span><div><b>Arkadaşına Katıl</b><small>Paylaşılan masa kodunu gir</small></div></div>
