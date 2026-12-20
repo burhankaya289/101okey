@@ -443,10 +443,10 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             </div>
           </div>
           {seated ? (
-            <Rack tiles={rackTiles} order={order} selectedId={stage ? null : selectedId} onSelect={onSelect} flipped={flipped} isOkey={isOkey}
+            <div className="rack-area"><div className="rack-value">ELİNDEKİ TOPLAM: <b>{fmt(handValue)}</b></div><Rack tiles={rackTiles} order={order} selectedId={stage ? null : selectedId} onSelect={onSelect} flipped={flipped} isOkey={isOkey}
               hiddenIds={stagedIds} countGroups={count?.groups ?? []} highlightId={priv?.sideObligation ? priv.sideTakenTileId : null}
               dragId={drag?.active ? drag.id : null} overSlot={drag?.active ? drag.overSlot : null}
-              onTilePointerDown={(e, id, slot) => beginDrag(e, id, 'rack', slot, null)} landing={landing} />
+              onTilePointerDown={(e, id, slot) => beginDrag(e, id, 'rack', slot, null)} landing={landing} /></div>
           ) : <div className="rack" />}
         </div>
         <div className="log">
