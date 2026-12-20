@@ -584,3 +584,26 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .game .stock .draw-source{touch-action:manipulation!important;}
 @media(max-width:900px){.game .table{grid-template-columns:72px minmax(0,1fr) 72px!important;grid-template-rows:105px minmax(220px,1fr)!important}.game .center{padding:6px 78px 10px!important}.game .meld-board{grid-template-columns:1fr!important;grid-template-rows:minmax(120px,1fr) minmax(100px,.8fr)!important}.game .meld-area-content{min-height:90px!important}}
 @media(max-width:640px){.game .table{grid-template-columns:44px minmax(0,1fr) 44px!important;grid-template-rows:100px minmax(200px,1fr)!important}.game .center{padding:4px 48px 8px!important}.game .meld-area .meld .tile{width:24px!important;height:34px!important}}
+
+
+/* Keep the player's rack compact; reserve most of the viewport for the shared table. */
+.game{grid-template-rows:auto minmax(0,1fr) minmax(220px,34vh)!important;}
+.game>.bottom{height:34vh!important;max-height:34vh!important;min-height:220px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:6px 12px 8px!important;gap:5px!important;}
+.game .rack-area{min-height:0!important;padding:0 4px 2px!important;}
+.game .rack-value{font-size:11px!important;line-height:18px!important;margin:0 0 3px!important;}
+.game .rack-value b{font-size:14px!important;}
+.game .rack{padding:5px 6px!important;gap:4px!important;max-width:100%!important;}
+.game .rack .rowr{grid-template-columns:repeat(15,minmax(0,44px))!important;justify-content:center!important;gap:3px!important;}
+.game .rack .slot{width:44px!important;height:62px!important;aspect-ratio:auto!important;}
+.game .rack .slot .tile{width:100%!important;height:100%!important;}
+.game .rack .slot .tile .n{font-size:24px!important;}
+.game .rack .slot .tile .dot{width:5px!important;height:5px!important;margin-top:4px!important;}
+.game .rackwrap{grid-template-columns:70px minmax(0,1fr) 70px!important;gap:8px!important;align-items:end!important;}
+.game .side .slot{--tile-w:32px!important;--tile-h:45px!important;width:32px!important;height:45px!important;}
+.game .actions{min-height:32px!important;gap:5px!important;}
+.game .actions .tbtn.sm{min-height:32px!important;padding:5px 10px!important;font-size:12px!important;}
+.game .log{max-height:28px!important;min-height:20px!important;font-size:10px!important;overflow:auto!important;}
+.game .stage{min-height:44px!important;max-height:72px!important;overflow:auto!important;padding:5px 7px!important;}
+.game .stage .tile{--tile-w:26px;--tile-h:36px;}
+@media(max-height:760px){.game{grid-template-rows:auto minmax(0,1fr) minmax(190px,32vh)!important}.game>.bottom{height:32vh!important;max-height:32vh!important;min-height:190px!important}.game .rack .slot{height:54px!important}.game .rack .slot .tile{height:54px!important}.game .rack{padding:4px!important}}
+@media(max-width:640px){.game>.bottom{height:38vh!important;max-height:38vh!important;min-height:205px!important}.game .rack .rowr{grid-template-columns:repeat(15,minmax(0,1fr))!important;gap:2px!important}.game .rack .slot{width:100%!important;height:auto!important;aspect-ratio:44/62!important}.game .rack .slot .tile{height:100%!important}.game .rackwrap{grid-template-columns:minmax(0,1fr)!important}.game .sides{display:flex!important;justify-content:space-between!important}.game .rack-value{margin-bottom:2px!important}}
