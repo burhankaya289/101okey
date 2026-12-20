@@ -3,9 +3,10 @@ import { supabase } from '../supabase';
 
 export interface AppUser { uid: string }
 
-export function useAuth(): { user: AppUser | null; ready: boolean } {
+export function useAuth(): { user: AppUser | null; ready: boolean; error: string | null } {
   const [user, setUser] = useState<AppUser | null>(null);
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -24,7 +25,7 @@ export function useAuth(): { user: AppUser | null; ready: boolean } {
     };
     start().catch((error) => {
       console.error('Supabase auth', error);
-      if (active) setReady(true);
+      if (active) { setError(error instanceof Error ? error.message : String(error)); setReady(true); }
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) setUser(session?.user ? { uid: session.user.id } : null);
@@ -32,7 +33,7 @@ export function useAuth(): { user: AppUser | null; ready: boolean } {
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  return { user, ready };
+  return { user, ready, error };
 }
 
 const NAME_KEY = 'okey101.name';
