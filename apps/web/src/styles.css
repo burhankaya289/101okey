@@ -398,3 +398,6 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 
 .fee-note { margin:0 0 18px; padding:12px 14px; border-radius:13px; background:linear-gradient(110deg,#ffc8571d,#ff5b9a18); border:1px solid #ffc85738; color:#ffe9bd; font-size:13px; line-height:1.5; }
 .fee-note b { color:#fff; font-weight:900; }
+
+/* Allow all ten hand-count choices to wrap on narrow screens. */
+.seg { flex-wrap: wrap; max-width: 100%; }
