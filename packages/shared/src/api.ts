@@ -13,6 +13,7 @@ export interface TableDoc {
   seats: SeatInfo[];
   seatCount: number;
   viewJson: string | null;
+  payoutProcessed?: boolean;
 }
 
 /** Private hand document at tables/{id}/hands/{uid}. */
