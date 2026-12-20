@@ -106,7 +106,7 @@ export function reconcile(order: (number | null)[] | null, tiles: Tile[]): (numb
   const ids = new Set(tiles.map((t) => t.id));
   const o: (number | null)[] = Array.from({ length: SLOTS }, (_, i) => (order && ids.has(order[i] as number) ? (order[i] as number) : null));
   const placed = new Set(o.filter((x): x is number => x !== null));
-  let lastOccupied = o.reduce((last, id, i) => id !== null ? i : last, -1);
+  let lastOccupied = o.reduce<number>((last, id, i) => id !== null ? i : last, -1);
   for (const t of tiles) {
     if (placed.has(t.id)) continue;
     let free = -1;
