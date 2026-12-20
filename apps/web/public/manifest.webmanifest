@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "101 Okey",
+  "short_name": "101 Okey",
+  "description": "Arkadaşlarınla ve yapay zekâ rakiplerle 101 Okey oyna.",
+  "lang": "tr-TR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#17102f",
+  "theme_color": "#35206f",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/okey-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
