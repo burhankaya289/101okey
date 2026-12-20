@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import {
-  CONST, canReplaceJoker, isOkeyTile, mod3, tileById, tryExtend, faceValue,
+  CONST, canReplaceJoker, isOkeyTile, mod3, tileById, tryExtend, faceValue, identityOf,
   type Action, type Meld, type MeldContext, type Tile,
 } from '@okey101/engine';
 import { t } from '@okey101/shared';
@@ -252,7 +252,28 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     if (stage && myTurn && hand.phase === 'act') { stageTile(id); return; }
     setSelectedId((s) => (s === id ? null : id));
   };
-  const startOpen = async () => { if (await play({ type: 'startOpen' })) { setStage({ mode: 'open', groups: [] }); setSelectedId(null); } };
+  const startOpen = async () => {
+    if (!(await play({ type: 'startOpen' }))) return;
+    setSelectedId(null);
+    // Automatically collect every valid opening meld; the player no longer has to tap tiles one by one.
+    let groups: Pick[][] = [];
+    if (me?.declaredPairs) {
+      const buckets = new Map<string, Tile[]>();
+      for (const tile of rackTiles) {
+        const id = identityOf(tile, hand.okey);
+        const key = `${id.color}:${id.number}`;
+        const list = buckets.get(key) ?? [];
+        list.push(tile);
+        buckets.set(key, list);
+      }
+      for (const list of buckets.values()) {
+        for (let i = 0; i + 1 < list.length; i += 2) groups.push(list.slice(i, i + 2).map((tile) => ({ tile, joker: isOkeyTile(tile, hand.okey) })));
+      }
+    } else {
+      groups = (count?.groups ?? []).map((ids) => ids.map((id) => pickOf(id)));
+    }
+    setStage({ mode: 'open', groups });
+  };
   const startLay = () => { setStage({ mode: 'lay', groups: [] }); setSelectedId(null); };
   const takeBack = async () => {
     if (stage?.mode === 'open') { if (!(await play({ type: 'cancelOpen' }))) return; }
