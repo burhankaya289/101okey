@@ -1,1 +1,5 @@
-{ "projects": { "default": "okey101-ce391" } }
+{
+  "projects": {
+    "default": "demo-101okey"
+  }
+}
