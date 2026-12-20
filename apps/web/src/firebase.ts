@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { browserSessionPersistence, connectAuthEmulator, getAuth, setPersistence } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, getAuth, setPersistence } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 
@@ -19,8 +19,12 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const functions = getFunctions(app, 'europe-west1');
 
-// Session persistence: each browser tab is its own guest (handy for testing with 4 tabs).
-export const authReady = setPersistence(auth, browserSessionPersistence);
+// Keep anonymous guest identity and virtual-coin wallet across app/browser restarts.
+// Use VITE_AUTH_PERSISTENCE=session only for local multi-tab testing with separate guests.
+const authPersistence = env.VITE_AUTH_PERSISTENCE === 'session'
+  ? browserSessionPersistence
+  : browserLocalPersistence;
+export const authReady = setPersistence(auth, authPersistence);
 
 if (import.meta.env.VITE_USE_EMULATORS === '1') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true });
