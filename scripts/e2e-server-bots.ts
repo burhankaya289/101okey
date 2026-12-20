@@ -27,6 +27,14 @@ async function signIn(): Promise<{ token: string; uid: string }> {
   return { token: body.idToken, uid: body.localId };
 }
 
+async function tableReadStatus(token: string, tableId: string): Promise<number> {
+  const response = await fetch(
+    `http://127.0.0.1:8180/v1/projects/${PROJECT}/databases/(default)/documents/tables/${tableId}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  return response.status;
+}
+
 async function callable<T>(token: string, name: string, data: unknown): Promise<T> {
   const response = await fetch(`${FN}/${name}`, {
     method: 'POST',
@@ -60,7 +68,15 @@ async function main() {
       ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10'].map((key) => [key, false]),
     ) },
   });
+  const privateBeforeJoin = await tableReadStatus(friend.token, room.tableId);
+  if (privateBeforeJoin !== 403) {
+    throw new Error(`Unseated friend could read a private room: HTTP ${privateBeforeJoin}`);
+  }
   await callable(friend.token, 'joinTable', { name: 'Friend', code: room.code });
+  const privateAfterJoin = await tableReadStatus(friend.token, room.tableId);
+  if (privateAfterJoin !== 200) {
+    throw new Error(`Seated friend could not read their private room: HTTP ${privateAfterJoin}`);
+  }
   const roomDoc = await db.doc(`tables/${room.tableId}`).get();
   if (roomDoc.get('seatCount') !== 2 || roomDoc.get('coinPool') !== 200) {
     throw new Error('Friend room join did not seat both players and add both entry fees');
