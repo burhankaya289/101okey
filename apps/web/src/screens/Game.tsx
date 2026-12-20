@@ -48,24 +48,25 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     try { return reconcile(JSON.parse(localStorage.getItem(orderKey) || 'null'), rackTiles); } catch { return reconcile(null, rackTiles); }
   });
   useEffect(() => {
+    let next = reconcile(orderRef.current, rackTiles);
     const pending = pendingDrawSlot.current;
     if (pending) {
       const added = rackTiles.find((tile) => !pending.before.has(tile.id));
       if (added) {
-        const next = reconcile(orderRef.current, rackTiles);
         const from = next.indexOf(added.id);
         const target = Math.max(0, Math.min(29, pending.slot));
         if (from >= 0 && from !== target) {
           const displaced = next[target] ?? null;
           next[target] = added.id;
           next[from] = displaced;
-          setOrder(next);
         }
         pendingDrawSlot.current = null;
       }
     }
-    setOrderState((o) => reconcile(o, rackTiles));
-  }, [rackKey, hand.handNumber]);
+    orderRef.current = next;
+    setOrderState(next);
+    try { localStorage.setItem(orderKey, JSON.stringify(next)); } catch {}
+  }, [rackKey, hand.handNumber, orderKey]);
   const setOrder = useCallback((o: (number | null)[]) => { setOrderState(o); try { localStorage.setItem(orderKey, JSON.stringify(o)); } catch {} }, [orderKey]);
 
   // ---- ui state ----
@@ -212,7 +213,6 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   };
   const beginSourceDrag = (e: React.PointerEvent, source: 'deck' | 'side') => {
     if (!myTurn || hand.phase !== 'draw' || (source === 'side' && !sideTakeable)) return;
-    e.preventDefault();
     startPt.current = { x: e.clientX, y: e.clientY };
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setD({ id: source === 'deck' ? -1001 : -1002, source, fromSlot: null, fromGroup: null, x: e.clientX, y: e.clientY, w: r.width, h: r.height, active: false, overSlot: null, overGroup: null });
@@ -332,7 +332,8 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     setStage(null);
     setAreaPick(null);
   };
-  const doDiscard = async () => { if (single && !stage && (await play({ type: 'discard', tileId: single.tile.id }))) setSelectedId(null); };
+  const doDiscardTile = async (tileId: number) => { if (!stage && myTurn && hand.phase === 'act' && (await play({ type: 'discard', tileId }))) setSelectedId(null); };
+  const doDiscard = async () => { if (single) await doDiscardTile(single.tile.id); };
   const doExtend = async (meldId: string, end: 'front' | 'back') => { if (single && (await play({ type: 'extend', meldId, tileId: single.tile.id, joker: single.joker || undefined, end }))) setSelectedId(null); };
   const doSteal = async (meldId: string, index: number) => { if (single && (await play({ type: 'stealOkey', meldId, index, tileId: single.tile.id }))) setSelectedId(null); };
   const flipSelected = () => { if (single && isOkey(single.tile)) setFlipped((f) => { const n = new Set(f); n.has(single.tile.id) ? n.delete(single.tile.id) : n.add(single.tile.id); return n; }); };
@@ -510,7 +511,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             <div className="rack-area"><div className="rack-value">{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? 'OLUŞAN ÇİFT' : 'PER TOPLAMI') : (me?.declaredPairs ? 'ÇİFT SAYISI' : 'PER TOPLAMI')) : 'KALAN TOPLAM'}: <b>{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? staged.resolved.length : fmt(staged?.points ?? 0)) : (me?.declaredPairs ? count?.pairs ?? 0 : fmt(count?.points ?? 0))) : fmt(handValue)}</b></div><Rack tiles={rackTiles} order={order} selectedId={stage ? null : selectedId} onSelect={onSelect} flipped={flipped} isOkey={isOkey}
               hiddenIds={stagedIds} countGroups={count?.groups ?? []} highlightId={priv?.sideObligation ? priv.sideTakenTileId : null}
               dragId={drag?.active ? drag.id : null} overSlot={drag?.active ? drag.overSlot : null}
-              onTilePointerDown={(e, id, slot) => beginDrag(e, id, 'rack', slot, null)} landing={landing} /></div>
+              onTilePointerDown={(e, id, slot) => beginDrag(e, id, 'rack', slot, null)} onDiscardTile={doDiscardTile} landing={landing} /></div>
           ) : <div className="rack" />}
         </div>
         <div className="log">
