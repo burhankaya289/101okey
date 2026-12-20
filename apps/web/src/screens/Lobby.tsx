@@ -39,6 +39,7 @@ export function Lobby({ tableId, table, user }: { tableId: string; table: TableD
           </div>
         </div>
         <p className="muted">{t('lobby.players', { n: table.seats.length })} · {table.seats.length < 4 ? t('lobby.waiting') : t('lobby.starting')}</p>
+        <div className="fee-note">🪙 Giriş: <b>100 jeton / oyuncu</b> · Masadaki ödül: <b>{(table.coinPool ?? table.seats.length * 100).toLocaleString('tr-TR')} jeton</b></div>
         <div className="seats">
           {[0, 1, 2, 3].map((i) => {
             const s = table.seats[i];
