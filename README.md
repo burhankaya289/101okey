@@ -116,6 +116,8 @@ docs/rules-tr.md    the authoritative rules specification (Turkish)
 
 Firestore layout: `tables/{id}` (public table view and coin pool), `tables/{id}/hands/{uid}` (owner-readable rack), `tables/{id}/secret/state` (full match state, no client access), `wallets/{uid}` (owner-readable balance, server writes only).
 
+**Firestore privacy:** public table documents are readable by signed-in players; private friend-room documents are readable only by players already seated in that room. Private room codes are exchanged through the server callable, and clients cannot read secret match state or another player's rack.
+
 ## License
 
 MIT
