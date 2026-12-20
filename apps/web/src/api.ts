@@ -22,6 +22,7 @@ export const api = {
   createTable: (d: CreateTableReq) => call<CreateTableReq, CreateTableRes>('createTable', d),
   joinTable: (d: JoinTableReq) => call<JoinTableReq, TableRef>('joinTable', d),
   findTable: (d: FindTableReq) => call<FindTableReq, TableRef>('findTable', d),
+  createBotTable: (d: { name: string }) => call<{ name: string }, { tableId: string; code: string }>('createBotTable', d),
   leaveTable: (d: LeaveTableReq) => call<LeaveTableReq, { ok: true }>('leaveTable', d),
   play: (tableId: string, action: Action) => call<PlayActionReq, { ok: true; serverNow: number }>('playAction', { tableId, action }),
 };
