@@ -14,6 +14,7 @@ export interface TableDoc {
   seatCount: number;
   viewJson: string | null;
   payoutProcessed?: boolean;
+  coinPool?: number;
 }
 
 /** Private hand document at tables/{id}/hands/{uid}. */
