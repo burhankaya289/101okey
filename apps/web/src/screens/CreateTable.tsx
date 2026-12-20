@@ -39,6 +39,7 @@ export function CreateTable({ user }: { user: User }) {
           <button className="tbtn ghost sm" onClick={() => nav('/')}>{t('common.back')}</button>
         </div>
         <h1 className="title">{t('create.title')}</h1>
+        <div className="fee-note">🪙 Her oyuncu masaya katılırken <b>100 jeton</b> öder. Biriken jetonlar maç sonunda kazanana verilir.</div>
         <div className="field"><span>{t('create.mode')}</span>
           <Seg value={s.mode} options={[{ v: 'single', label: t('create.mode.single') }, { v: 'teams', label: t('create.mode.teams') }]} onChange={(mode) => up({ mode })} />
         </div>
