@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { startMatch, applyAction } from "./engine/turn.ts";
 import { publicView, privateView } from "./engine/views.ts";
-import type { Action, MatchState, SeatInfo, TableSettings } from "./engine/types.ts";
+import { DEFAULT_SETTINGS, type Action, type MatchState, type SeatInfo, type TableSettings } from "./engine/types.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +10,20 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function sanitizeSettings(raw: any): TableSettings {
+  const rules = { ...DEFAULT_SETTINGS.rules };
+  for (const key of Object.keys(rules) as (keyof typeof rules)[]) rules[key] = !!raw?.rules?.[key];
+  const hands = [5, 7, 9, 11].includes(Number(raw?.hands)) ? Number(raw.hands) as TableSettings["hands"] : DEFAULT_SETTINGS.hands;
+  return {
+    mode: raw?.mode === "teams" ? "teams" : "single",
+    hands,
+    turnSeconds: Math.min(120, Math.max(10, Math.round(Number(raw?.turnSeconds) || DEFAULT_SETTINGS.turnSeconds))),
+    finishReward: raw?.finishReward === "opponents" ? "opponents" : "finisher",
+    k6Mode: raw?.k6Mode === "others" ? "others" : "self",
+    rules,
+  };
+}
 
 function seed32() {
   const bytes = new Uint32Array(1);
@@ -90,7 +104,7 @@ Deno.serve(async (req: Request) => {
       case "create_table": {
         const { data, error } = await userClient.rpc("create_game_table", {
           p_name: payload.name,
-          p_settings: payload.settings ?? {},
+          p_settings: sanitizeSettings(payload.settings),
           p_is_public: payload.isPublic ?? true,
         });
         if (error) throw error;
