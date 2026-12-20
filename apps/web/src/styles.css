@@ -441,3 +441,61 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .game .rack-value { text-align:center; color:#ffe4ad; font-size:12px; font-weight:800; letter-spacing:.06em; text-shadow:0 1px 3px #000; }
 .game .rack-value b { color:#fff; font-size:17px; margin-left:6px; }
 .game .open-now { background:linear-gradient(180deg,#8cf0bd,#32bd83)!important; color:#073b2b!important; box-shadow:0 3px 0 #16845a!important; }
+
+/* Table and rack redesigned to match the supplied 101 Okey reference. */
+.game .table {
+  position:relative;
+  background:
+    linear-gradient(180deg,rgba(5,42,83,.15),rgba(0,31,65,.12)),
+    repeating-linear-gradient(0deg,rgba(190,225,255,.045) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(190,225,255,.045) 0 1px,transparent 1px 34px),
+    radial-gradient(ellipse at 48% 45%,#1681c8 0%,#0863a6 56%,#064477 100%) !important;
+  border:3px solid #ffd45a !important;
+  border-radius:18px !important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),inset 0 0 65px rgba(0,30,70,.35),0 12px 28px #08051d88 !important;
+  overflow:hidden;
+}
+.game .center { background:transparent; }
+.game .melds {
+  background:linear-gradient(180deg,rgba(3,35,71,.78),rgba(4,51,91,.58));
+  border:1px solid rgba(130,202,255,.35);
+  border-radius:8px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.035),0 4px 14px #00284d55;
+  min-height:120px;
+}
+.game .meld { background:rgba(2,39,75,.58) !important;border:1px solid #7dcaff55 !important; }
+.game .rack-area { padding:0 4px 5px; }
+.game .rack {
+  position:relative;
+  background:
+    linear-gradient(180deg,#f1c38b 0%,#d99b5e 18%,#bd7c43 49%,#e5ad70 53%,#c8864c 100%) !important;
+  border:2px solid #f2c58f !important;
+  border-radius:10px !important;
+  padding:9px 8px !important;
+  box-shadow:inset 0 2px 7px #75401c88,inset 0 -3px 0 #8b4e27,0 7px 15px #001b3c88 !important;
+}
+.game .rack .rowr { gap:4px !important; }
+.game .rack .slot {
+  min-width:0;
+  background:rgba(255,239,211,.13) !important;
+  border:1px solid rgba(105,58,28,.42) !important;
+  border-radius:4px !important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.32),0 1px 2px rgba(75,37,13,.2) !important;
+}
+.game .rack .slot:empty { border-color:rgba(105,58,28,.28) !important; }
+.game .rack-value {
+  text-align:center;
+  color:#fff0d1 !important;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-shadow:0 2px 4px #002b50;
+}
+.game .rack-value b { color:#fff !important;font-size:18px; }
+.game .plate { background:linear-gradient(180deg,#124b86,#082d59) !important; }
+.game .topbar { background:linear-gradient(90deg,#6335b2,#38177e) !important; }
+@media(max-width:640px){
+ .game .table{border-radius:10px!important}
+ .game .rack{padding:5px 3px!important}
+ .game .rack .rowr{gap:2px!important}
+}
