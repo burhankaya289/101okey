@@ -1,6 +1,14 @@
 name: Server AI integration test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'scripts/e2e-server-bots.ts'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/server-ai-e2e.yml'
   workflow_dispatch:
 
 permissions:
