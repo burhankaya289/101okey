@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppAppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { t, type TableDoc } from '@okey101/shared';
 import { api } from '../api';
@@ -7,7 +7,7 @@ import { errMessage } from '../errors';
 import { getStoredName } from '../hooks/useAuth';
 import { useToast } from '../components/Toast';
 
-export function Lobby({ tableId, table, user }: { tableId: string; table: TableDoc; user: User }) {
+export function Lobby({ tableId, table, user }: { tableId: string; table: TableDoc; user: AppUser }) {
   const nav = useNavigate();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
