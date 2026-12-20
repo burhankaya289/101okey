@@ -470,7 +470,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <div className="sides">
             <div className="side">
               <span>{name(leftSeat)}</span>
-              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} onClick={() => myTurn && hand.phase === 'draw' && sideTakeable && play({ type: 'takeSide' }) /> : null}</div>
+              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} /> : null}</div>
             </div>
             <div className="side side-mine">
               <div className={myTurn && hand.phase === "act" && selectedTile && !stage ? "slot discard-target" : "slot"} data-discard-drop onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
