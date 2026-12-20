@@ -13,6 +13,8 @@ These migrations have been applied to the connected Supabase project:
 5. `20261220000500_leave_table_rpc.sql`
 6. `20261220000600_secure_table_rls_helpers.sql`
 7. `20261220000700_atomic_match_state_persistence.sql`
+8. `20261220000800_enable_private_hand_realtime.sql`
+9. `20261220000900_wallet_ledger_and_function_privileges.sql`
 
 The first five migrations create the data model and wallet/lobby RPCs. Migration 6 hardens table membership RLS. Migration 7 adds atomic, server-only match-state persistence and final virtual-coin payout.
 
