@@ -354,3 +354,44 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
  .home-actions { grid-template-columns:1fr; gap:9px; } .home-action { min-height:72px; }
  .join-panel { padding:14px; } .home-footer { font-size:9px; }
 }
+
+
+/* Rich purple felt table and player plates */
+.table {
+  background:radial-gradient(ellipse at 50% 40%,#6840a0 0%,#482879 48%,#2a174e 100%);
+  border:1px solid #d6b5ff38;
+  box-shadow:inset 0 0 0 6px #ffffff08,inset 0 0 90px #14092366,0 12px 35px #09051466;
+}
+.plate {
+  background:linear-gradient(145deg,#39225eeb,#21133dec);
+  border:1px solid #e9d5ff25;
+  box-shadow:0 6px 16px #10082155,inset 0 1px #ffffff18;
+}
+.plate.active {
+  border-color:#ffd166;
+  box-shadow:0 0 0 2px #ffd166,0 0 22px #ffd16666,0 8px 20px #10082166;
+}
+.plate .ring-timer { background:linear-gradient(90deg,#ffcc69,#ff69a9); }
+.stock .tile.back { box-shadow:inset 0 0 0 2px #d9b9ff88,0 7px 16px #10082166; }
+.meld { background:#160d2e55; border:1px solid #ffffff12; }
+.meld.pair-area { background:#ffffff0b; }
+.rack {
+  background:linear-gradient(160deg,#2d1b4c,#150e29);
+  border:1px solid #cba6ff2b;
+  box-shadow:inset 0 2px 12px #090514aa,0 8px 20px #09051455;
+}
+.rack .slot { background:#ffffff08; }
+.rack .slot.reserved { background:#ffffff03; }
+.rack .ring { border-color:#71f0b5; box-shadow:0 0 10px #71f0b566; }
+.stage { background:linear-gradient(120deg,#281640dd,#17102fee); border:1px solid #ffffff18; }
+.topbar .status { padding:5px 9px; border-radius:999px; background:#ffffff10; }
+.actions .hint { color:#f3dfff; }
+.page:not(.home-page) .column { border-radius:20px; }
+.code { color:#ffdf89; text-shadow:0 4px 16px #ffbf4d33; }
+.seatbox.filled { background:linear-gradient(145deg,#ffffff15,#ffffff08); border-color:#ca9cff55; }
+.tbtn.ghost { border-color:#ffffff35; }
+@media (max-width:640px) {
+  .table { box-shadow:inset 0 0 0 3px #ffffff08,inset 0 0 60px #14092366; }
+  .plate { border-radius:9px; }
+  .rack { border-radius:9px; }
+}
