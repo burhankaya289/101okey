@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@okey101/shared';
@@ -12,6 +12,28 @@ export function Menu({ user }: { user: User }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [wallet, setWallet] = useState<number | null>(null);
+  const [dailyBonusAvailable, setDailyBonusAvailable] = useState(false);
+  const [walletBusy, setWalletBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api.getWallet().then((result) => {
+      if (active) { setWallet(result.balance); setDailyBonusAvailable(result.dailyBonusAvailable); }
+    }).catch((e) => { if (active) setError(errMessage(e)); });
+    return () => { active = false; };
+  }, []);
+
+  const claimDailyBonus = async () => {
+    setWalletBusy(true);
+    try {
+      const result = await api.claimDailyBonus();
+      setWallet(result.balance);
+      setDailyBonusAvailable(false);
+      setError(null);
+    } catch (e) { setError(errMessage(e)); }
+    finally { setWalletBusy(false); }
+  };
   const run = async (kind: string, fn: () => Promise<{ tableId: string }>) => {
     setBusy(kind); setError(null); setStoredName(name);
     try { const r = await fn(); nav(`/t/${r.tableId}`); }
@@ -23,14 +45,20 @@ export function Menu({ user }: { user: User }) {
       <div className="home-shell">
         <header className="home-header">
           <div className="brand-mark"><span>101</span><i>OKEY</i></div>
-          <div className="online-pill"><span /> CANLI OYUN</div>
+          <div className="home-header-right">
+            <div className="online-pill"><span /> CANLI OYUN</div>
+            <div className="wallet-pill">🪙 {wallet === null ? '—' : wallet.toLocaleString('tr-TR')} jeton</div>
+            <button className="daily-bonus-button" disabled={!dailyBonusAvailable || walletBusy} onClick={claimDailyBonus}>
+              {walletBusy ? '…' : dailyBonusAvailable ? '+250 Günlük Ödül' : 'Günlük Ödül Alındı'}
+            </button>
+          </div>
         </header>
         <section className="hero-panel">
           <div className="hero-copy">
             <div className="eyebrow">ARKADAŞLARINLA • HER ZAMAN • HER YERDE</div>
             <h1>101 Okey<br /><em>heyecanı başlasın!</em></h1>
             <p>Masana geç, taşlarını diz ve 101'e ilk sen açıl.</p>
-            <div className="hero-tags"><span>✦ Ücretsiz başla</span><span>♟ 4 kişilik masalar</span></div>
+            <div className="hero-tags"><span>✦ 1.000 başlangıç jetonu</span><span>♟ 4 kişilik masalar</span></div>
           </div>
           <div className="hero-art" aria-hidden="true">
             <div className="art-glow" />
@@ -65,7 +93,7 @@ export function Menu({ user }: { user: User }) {
             </div>
           </div>
           {error && <div className="error">{error}</div>}
-          <footer className="home-footer"><span>{t('menu.guest')}</span><span>OYUNCU ID · {user.uid.slice(0, 6).toUpperCase()}</span></footer>
+          <footer className="home-footer"><span>{t('menu.guest')} · Masa giriş ücreti 100 jeton</span><span>OYUNCU ID · {user.uid.slice(0, 6).toUpperCase()}</span></footer>
         </section>
       </div>
     </main>
