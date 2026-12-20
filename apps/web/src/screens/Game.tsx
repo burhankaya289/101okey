@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AppAppUser } from '../hooks/useAuth';
+import type { AppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import {
   CONST, canReplaceJoker, isOkeyTile, mod3, tileById, tryExtend, faceValue,
