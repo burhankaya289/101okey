@@ -145,3 +145,30 @@ export function sortedOrder(tiles: Tile[], mode: 'color' | 'number', okeyNumber:
   s.forEach((t, i) => { o[i] = t.id; });
   return o;
 }
+
+/** Group identical colour-and-number pairs at the start of the rack. */
+export function sortedPairsOrder(tiles: Tile[], okeyNumber: number): (number | null)[] {
+  const buckets = new Map<string, Tile[]>();
+  for (const tile of tiles) {
+    const number = tile.color === 'fake' ? okeyNumber : tile.number;
+    const key = tile.color + ':' + number;
+    const list = buckets.get(key) ?? [];
+    list.push(tile); buckets.set(key, list);
+  }
+  const pairs: number[][] = [];
+  const used = new Set<number>();
+  for (const list of buckets.values()) {
+    for (let i = 0; i + 1 < list.length; i += 2) {
+      pairs.push([list[i].id, list[i + 1].id]);
+      used.add(list[i].id); used.add(list[i + 1].id);
+    }
+  }
+  const rest = tiles.filter(t => !used.has(t.id)).sort((a,b) => a.number-b.number);
+  const flat: (number|null)[] = [];
+  pairs.forEach((p,i) => { flat.push(...p); if (i < pairs.length-1) flat.push(null); });
+  if (flat.length && rest.length) flat.push(null);
+  flat.push(...rest.map(t=>t.id));
+  const out: (number|null)[] = Array(SLOTS).fill(null);
+  flat.slice(0,SLOTS).forEach((id,i)=>out[i]=id);
+  return out;
+}
