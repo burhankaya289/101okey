@@ -14,10 +14,14 @@ const json = (body: unknown, status = 200) =>
 function sanitizeSettings(raw: any): TableSettings {
   const rules = { ...DEFAULT_SETTINGS.rules };
   for (const key of Object.keys(rules) as (keyof typeof rules)[]) rules[key] = !!raw?.rules?.[key];
-  const hands = [5, 7, 9, 11].includes(Number(raw?.hands)) ? Number(raw.hands) as TableSettings["hands"] : DEFAULT_SETTINGS.hands;
+  const hands = Number.isInteger(Number(raw?.hands)) && Number(raw.hands) >= 1 && Number(raw.hands) <= 10 ? Number(raw.hands) as TableSettings["hands"] : DEFAULT_SETTINGS.hands;
+  const tableFee = Math.min(100000, Math.max(10, Math.round(Number(raw?.tableFee) || DEFAULT_SETTINGS.tableFee)));
   return {
     mode: raw?.mode === "teams" ? "teams" : "single",
     hands,
+    tableFee,
+    assisted: raw?.assisted !== false,
+    doubling: raw?.doubling === true,
     turnSeconds: Math.min(120, Math.max(10, Math.round(Number(raw?.turnSeconds) || DEFAULT_SETTINGS.turnSeconds))),
     finishReward: raw?.finishReward === "opponents" ? "opponents" : "finisher",
     k6Mode: raw?.k6Mode === "others" ? "others" : "self",
