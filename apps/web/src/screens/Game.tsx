@@ -443,7 +443,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             </div>
           </div>
           {seated ? (
-            <div className="rack-area"><div className="rack-value">{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? 'OLUŞAN ÇİFT' : 'PER TOPLAMI') : (count?.kind === 'pairs' ? 'ÇİFT SAYISI' : 'PER TOPLAMI')) : 'KALAN TOPLAM'}: <b>{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? staged.resolved.length : fmt(staged?.points ?? 0)) : (count?.kind === 'pairs' ? count.pairs : fmt(count?.points ?? 0))) : fmt(handValue)}</b></div><Rack tiles={rackTiles} order={order} selectedId={stage ? null : selectedId} onSelect={onSelect} flipped={flipped} isOkey={isOkey}
+            <div className="rack-area"><div className="rack-value">{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? 'OLUŞAN ÇİFT' : 'PER TOPLAMI') : (me?.declaredPairs ? 'ÇİFT SAYISI' : 'PER TOPLAMI')) : 'KALAN TOPLAM'}: <b>{me?.opened === 'none' ? (stage?.mode === 'open' ? (staged?.kind === 'pairs' ? staged.resolved.length : fmt(staged?.points ?? 0)) : (me?.declaredPairs ? count?.pairs ?? 0 : fmt(count?.points ?? 0))) : fmt(handValue)}</b></div><Rack tiles={rackTiles} order={order} selectedId={stage ? null : selectedId} onSelect={onSelect} flipped={flipped} isOkey={isOkey}
               hiddenIds={stagedIds} countGroups={count?.groups ?? []} highlightId={priv?.sideObligation ? priv.sideTakenTileId : null}
               dragId={drag?.active ? drag.id : null} overSlot={drag?.active ? drag.overSlot : null}
               onTilePointerDown={(e, id, slot) => beginDrag(e, id, 'rack', slot, null)} landing={landing} /></div>
