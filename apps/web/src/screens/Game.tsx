@@ -103,7 +103,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
 
   // ---- derived ----
   const fmt = (n: number) => (settings.rules.k7 ? mod3(n) : String(n));
-  const count = useMemo(() => (me && me.opened === 'none' ? bestOpening(rackTiles, mctx) : null), [rackKey, mctx, me?.opened]);
+  const count = useMemo(() => (settings.assisted !== false && me && me.opened === 'none' ? bestOpening(rackTiles, mctx) : null), [rackKey, mctx, me?.opened, settings.assisted]);
   const stagedIds = useMemo(() => new Set((stage?.groups ?? []).flatMap((g) => g.map((p) => p.tile.id))), [stage]);
   const selectedTile = selectedId !== null && !stagedIds.has(selectedId) ? rackTiles.find((x) => x.id === selectedId) ?? null : null;
   const single: Pick | null = selectedTile ? { tile: selectedTile, joker: flipped.has(selectedTile.id) } : null;
@@ -420,7 +420,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             {me && me.opened !== 'none' && <button className="tbtn sm" disabled={busy} onClick={startLay}>{t('game.layStart')}</button>}
             <button className="tbtn sm" disabled={busy || !single} onClick={doDiscard}>{t('game.discard')}</button>
           </>}
-          <button className="tbtn ghost sm" onClick={() => setOrder(sortedMeldOrder(rackTiles, bestOpening(rackTiles, mctx).groups, hand.okey.number))} title="Geçerli perleri gruplandır ve aralarına boşluk koy">Per Diz</button>
+          {settings.assisted !== false && <button className="tbtn ghost sm" onClick={() => setOrder(sortedMeldOrder(rackTiles, bestOpening(rackTiles, mctx).groups, hand.okey.number))} title="Geçerli perleri gruplandır ve aralarına boşluk koy">Per Diz</button>}
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'color', hand.okey.number))} title="Renge göre diz">Renk</button>
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'number', hand.okey.number))} title="Sayıya göre diz">Sayı</button>
         </div>
