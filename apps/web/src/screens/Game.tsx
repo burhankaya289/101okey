@@ -329,7 +329,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: User; st
         <span className="status">{t('game.hand', { n: hand.handNumber, total: settings.hands })}</span>
         <span className="row" style={{ gap: 6 }}>{t('game.okey')} <TileView tile={okeyTile} size="xs" /></span>
         {me && <span>{t('game.handValue', { v: fmt(handValue) })}</span>}
-        {count && <span className="count">{t('game.count', { v: fmt(count.points) })} · {t('game.countPairs', { n: count.pairs })}</span>}
+        {count && <span className="count">Açılış: <b>{count.points} / {seriesThreshold}</b> · {count.pairs} çift</span>}
         {me?.opened === 'none' && <span>{t('game.threshold', { v: fmt(seriesThreshold) })}</span>}
         <span className="spacer" />
         {hand.phase !== 'finished' && <span className="status" style={{ fontVariantNumeric: 'tabular-nums' }}>{secondsLeft} sn</span>}
