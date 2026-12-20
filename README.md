@@ -28,7 +28,7 @@ The rules engine runs only on the server (Firebase Functions), so clients can't 
 - **Live opening counter**: the rack shows the best possible opening (points and pair count) as you arrange tiles, with rings around the tiles that would be used.
 - **Staged opening with take-back**: lay out melds before committing; taking them back costs the penalty the rules require.
 - **Turn timer with server clock sync**, automatic timeout discards, reconnect-safe state.
-- **Guest play**: anonymous Firebase auth with per-tab sessions, so you can test four seats from four tabs.
+- **Guest play**: anonymous Firebase auth with a persistent guest identity, so virtual coins remain with the player between browser sessions. A session-only mode is available for local multi-tab testing.
 - **Solo vs AI**: create a private table against three server-controlled AI opponents; bot turns run through the same validated match engine as human moves.
 - **Virtual coin wallet**: new accounts start with 1,000 coins, each real seat pays 100 coins, a waiting-room exit refunds the fee, a match winner receives the contributed pool, and a 250-coin daily claim is available. Coins have no cash value.
 - **Installable web app**: PWA manifest, branded app icon and a minimal offline shell; gameplay still requires an internet connection.
@@ -76,10 +76,10 @@ npm run build -w functions && firebase emulators:start --only auth,functions,fir
 ```
 
 ```bash
-cd apps/web && VITE_USE_EMULATORS=1 npx vite
+cd apps/web && VITE_USE_EMULATORS=1 VITE_AUTH_PERSISTENCE=session npx vite
 ```
 
-Open http://localhost:5173 in four tabs (each tab is a separate guest), or seat three bots and join the table they print:
+Open http://localhost:5173 in four tabs (session mode makes each tab a separate guest), or seat three bots and join the table they print:
 
 ```bash
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8180 npx tsx scripts/e2e-bots.ts 5 --bots 3 --turn 60
