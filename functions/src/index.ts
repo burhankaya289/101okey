@@ -14,8 +14,90 @@ initializeApp();
 setGlobalOptions({ region: 'europe-west1', maxInstances: 20 });
 const db = getFirestore();
 const tables = db.collection('tables');
+const wallets = db.collection('wallets');
+const STARTING_COINS = 1000;
+const TABLE_ENTRY_FEE = 100;
+const DAILY_BONUS = 250;
+
+function istanbulDay(now: number): string {
+  return new Date(now + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+async function chargeCoins(tx: Transaction, uid: string, amount: number): Promise<number> {
+  const ref = wallets.doc(uid);
+  const snap = await tx.get(ref);
+  const balance = snap.exists ? Number(snap.get('balance') ?? 0) : STARTING_COINS;
+  if (balance < amount) {
+    throw new HttpsError('failed-precondition', 'INSUFFICIENT_COINS', {
+      code: 'INSUFFICIENT_COINS', balance, required: amount,
+    });
+  }
+  tx.set(ref, {
+    balance: balance - amount,
+    lastDailyClaimDate: snap.exists ? (snap.get('lastDailyClaimDate') ?? null) : null,
+    createdAt: snap.exists ? (snap.get('createdAt') ?? Date.now()) : Date.now(),
+    updatedAt: Date.now(),
+  }, { merge: true });
+  return balance - amount;
+}
+
+async function creditCoins(tx: Transaction, uid: string, amount: number): Promise<number> {
+  const ref = wallets.doc(uid);
+  const snap = await tx.get(ref);
+  const balance = snap.exists ? Number(snap.get('balance') ?? 0) : STARTING_COINS;
+  tx.set(ref, {
+    balance: balance + amount,
+    lastDailyClaimDate: snap.exists ? (snap.get('lastDailyClaimDate') ?? null) : null,
+    createdAt: snap.exists ? (snap.get('createdAt') ?? Date.now()) : Date.now(),
+    updatedAt: Date.now(),
+  }, { merge: true });
+  return balance + amount;
+}
+
 
 // ---------- helpers ----------
+
+
+export const getWallet = onCall(async (req: CallableRequest<unknown>) => {
+  const uid = uidOf(req);
+  const ref = wallets.doc(uid);
+  const now = Date.now();
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) tx.set(ref, {
+      balance: STARTING_COINS, lastDailyClaimDate: null, createdAt: now, updatedAt: now,
+    });
+  });
+  const snap = await ref.get();
+  const last = (snap.get('lastDailyClaimDate') as string | null) ?? null;
+  return {
+    balance: Number(snap.get('balance') ?? STARTING_COINS),
+    dailyBonus: DAILY_BONUS,
+    dailyBonusAvailable: last !== istanbulDay(now),
+  };
+});
+
+export const claimDailyBonus = onCall(async (req: CallableRequest<unknown>) => {
+  const uid = uidOf(req);
+  const ref = wallets.doc(uid);
+  const now = Date.now();
+  const today = istanbulDay(now);
+  let balance = STARTING_COINS;
+  let claimed = false;
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    balance = snap.exists ? Number(snap.get('balance') ?? 0) : STARTING_COINS;
+    if (snap.exists && snap.get('lastDailyClaimDate') === today) return;
+    balance += DAILY_BONUS;
+    claimed = true;
+    tx.set(ref, {
+      balance, lastDailyClaimDate: today,
+      createdAt: snap.exists ? (snap.get('createdAt') ?? now) : now,
+      updatedAt: now,
+    }, { merge: true });
+  });
+  return { balance, claimed, dailyBonus: DAILY_BONUS };
+});
 
 function uidOf(req: CallableRequest<unknown>): string {
   const uid = req.auth?.uid;
@@ -88,6 +170,7 @@ async function seatUser(tx: Transaction, tableId: string, doc: TableDoc, uid: st
   if (doc.status !== 'waiting') throw new HttpsError('failed-precondition', 'GAME_STARTED', { code: 'GAME_STARTED' });
   if (doc.seats.some((s) => s.uid === uid)) return; // idempotent
   if (doc.seats.length >= 4) throw new HttpsError('failed-precondition', 'TABLE_FULL', { code: 'TABLE_FULL' });
+  await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
   const seats = [...doc.seats, { uid, name }];
   if (seats.length === 4) {
     const match = startMatch(doc.settings, seats, (Math.random() * 2 ** 32) >>> 0, now);
@@ -116,7 +199,10 @@ export const createTable = onCall(async (req: CallableRequest<CreateTableReq>) =
     code, isPublic, status: 'waiting', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
     settings, seats: [{ uid, name }], seatCount: 1, viewJson: null,
   };
-  await ref.set(doc);
+  await db.runTransaction(async (tx) => {
+    await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
+    tx.set(ref, doc);
+  });
   return { tableId: ref.id, code };
 });
 
@@ -137,7 +223,10 @@ export const createBotTable = onCall(async (req: CallableRequest<{ name: string 
     code: randomCode(), isPublic: false, status: 'playing', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
     settings, seats, seatCount: 4, viewJson: null,
   };
-  await ref.set(doc);
+  await db.runTransaction(async (tx) => {
+    await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
+    tx.set(ref, doc);
+  });
   const match = startMatch(settings, seats, (Math.random() * 2 ** 32) >>> 0, now);
   await db.runTransaction(async (tx) => writeMatch(tx, ref.id, match, now));
   return { tableId: ref.id, code: doc.code };
@@ -188,7 +277,10 @@ export const findTable = onCall(async (req: CallableRequest<FindTableReq>) => {
     code: randomCode(), isPublic: true, status: 'waiting', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
     settings: DEFAULT_SETTINGS, seats: [{ uid, name }], seatCount: 1, viewJson: null,
   };
-  await ref.set(doc);
+  await db.runTransaction(async (tx) => {
+    await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
+    tx.set(ref, doc);
+  });
   return { tableId: ref.id };
 });
 
@@ -201,9 +293,19 @@ export const leaveTable = onCall(async (req: CallableRequest<LeaveTableReq>) => 
     if (!snap.exists) return;
     const doc = snap.data() as TableDoc;
     if (doc.status !== 'waiting') throw new HttpsError('failed-precondition', 'GAME_STARTED', { code: 'GAME_STARTED' });
+    if (!doc.seats.some((s) => s.uid === uid)) return;
+    const walletRef = wallets.doc(uid);
+    const walletSnap = await tx.get(walletRef);
+    const balance = walletSnap.exists ? Number(walletSnap.get('balance') ?? 0) : STARTING_COINS;
     const seats = doc.seats.filter((s) => s.uid !== uid);
     if (seats.length === 0) tx.delete(ref);
     else tx.update(ref, { seats, seatCount: seats.length, hostUid: seats[0].uid, updatedAt: Date.now() });
+    tx.set(walletRef, {
+      balance: balance + TABLE_ENTRY_FEE,
+      lastDailyClaimDate: walletSnap.exists ? (walletSnap.get('lastDailyClaimDate') ?? null) : null,
+      createdAt: walletSnap.exists ? (walletSnap.get('createdAt') ?? Date.now()) : Date.now(),
+      updatedAt: Date.now(),
+    }, { merge: true });
   });
   return { ok: true };
 });
@@ -264,6 +366,50 @@ export const runBotTurn = onDocumentUpdated(
         }
       }
       writeMatch(tx, tableId, match, now);
+    });
+  },
+);
+
+
+/** Distribute the table's virtual-coin entry pool once when a full match ends. */
+export const settleFinishedTable = onDocumentUpdated(
+  { document: 'tables/{tableId}', region: 'europe-west1', retry: true },
+  async (event) => {
+    const after = event.data?.after.data() as TableDoc | undefined;
+    if (!after || after.status !== 'finished' || after.payoutProcessed) return;
+    const tableId = event.params.tableId;
+    await db.runTransaction(async (tx) => {
+      const tableRef = tables.doc(tableId);
+      const tableSnap = await tx.get(tableRef);
+      if (!tableSnap.exists) return;
+      const doc = tableSnap.data() as TableDoc;
+      if (doc.status !== 'finished' || doc.payoutProcessed) return;
+      const secretSnap = await tx.get(tableRef.collection('secret').doc('state'));
+      if (!secretSnap.exists) {
+        tx.update(tableRef, { payoutProcessed: true });
+        return;
+      }
+      const match = JSON.parse(secretSnap.get('json') as string) as MatchState;
+      const winners = [...new Set((match.winner?.seats ?? [])
+        .map((seat) => match.seats[seat]?.uid)
+        .filter((winner): winner is string => !!winner && !winner.startsWith('bot:')))];
+      const shares = winners.map((uid, index) => ({
+        uid,
+        amount: Math.floor((TABLE_ENTRY_FEE * 4) / Math.max(1, winners.length)) +
+          (index < ((TABLE_ENTRY_FEE * 4) % Math.max(1, winners.length)) ? 1 : 0),
+      }));
+      const walletSnaps = await Promise.all(shares.map((share) => tx.get(wallets.doc(share.uid))));
+      shares.forEach((share, index) => {
+        const snap = walletSnaps[index];
+        const balance = snap.exists ? Number(snap.get('balance') ?? 0) : STARTING_COINS;
+        tx.set(wallets.doc(share.uid), {
+          balance: balance + share.amount,
+          lastDailyClaimDate: snap.exists ? (snap.get('lastDailyClaimDate') ?? null) : null,
+          createdAt: snap.exists ? (snap.get('createdAt') ?? Date.now()) : Date.now(),
+          updatedAt: Date.now(),
+        }, { merge: true });
+      });
+      tx.update(tableRef, { payoutProcessed: true, updatedAt: Date.now() });
     });
   },
 );
