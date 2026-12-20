@@ -11,7 +11,7 @@ export function bestOpening(rack: Tile[], ctx: MeldContext): CountResult {
   const pick = (idx: number[], jokerIdx: number[]) => [...idx.map((i) => ({ tile: rack[i], joker: false })), ...jokerIdx.map((i) => ({ tile: rack[i], joker: true }))];
   const cands: { mask: number; points: number; idx: number[] }[] = [];
   const seen = new Set<number>();
-  const add = (kind: 'run' | 'set', tiles: { tile: Tile; joker: boolean }[], idx: number[]) => {
+  const add = (kind: 'run' | 'set', tiles: { tile: Tile; joker: boolean }[]) => {
     const b = buildSlots(kind, tiles, ctx);
     if (!b) return;
     const orderedIdx = tiles.map((entry) => rack.findIndex((tile) => tile.id === entry.tile.id));
@@ -42,7 +42,7 @@ export function bestOpening(rack: Tile[], ctx: MeldContext): CountResult {
         }
         if (!ok) continue;
         if (b - a + 1 - jokersNeeded < 1) continue;
-        add('run', order, [...idx, ...jok]);
+        add('run', order);
       }
     }
     void nums;
@@ -57,7 +57,7 @@ export function bestOpening(rack: Tile[], ctx: MeldContext): CountResult {
       for (let j = 0; j <= Math.min(2, okeyIdx.length); j++) {
         const size = sub.length + j;
         if (size < 3 || size > 4 || sub.length === 0) continue;
-        add('set', pick(sub, okeyIdx.slice(0, j)), [...sub, ...okeyIdx.slice(0, j)]);
+        add('set', pick(sub, okeyIdx.slice(0, j)));
       }
     }
   }
