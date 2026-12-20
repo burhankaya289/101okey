@@ -53,8 +53,8 @@ A Capacitor 8 configuration and a manual GitHub Actions APK build are included. 
 Prerequisites: Node 22+, Java 21+ (for the Firestore emulator), and `npm i -g firebase-tools`.
 
 ```bash
-git clone https://github.com/sinanhalef/okey-101.git
-cd okey-101
+git clone https://github.com/burhankaya289/101okey.git
+cd 101okey
 npm install
 
 # Firebase web config: create a Firebase project (Blaze plan for Functions),
@@ -102,13 +102,13 @@ npm run build && firebase deploy --only firestore:rules,functions,hosting
 ```
 packages/engine/    pure rules engine: tiles, melds, dealing, scoring, turn state machine, views + tests
 packages/shared/    Firestore doc shapes, callable request/response types, Turkish strings
-functions/          Firebase Functions: createTable, joinTable, findTable, leaveTable, playAction
+functions/          Firebase Functions: table lifecycle, bot turn automation, wallet and match payouts
 apps/web/           React client (menu, table setup, lobby, game table, scoreboard)
 scripts/            e2e-bots.ts (bot players), dev-set-rack.ts (emulator-only rack editor)
 docs/rules-tr.md    the authoritative rules specification (Turkish)
 ```
 
-Firestore layout: `tables/{id}` (public doc with the table view), `tables/{id}/hands/{uid}` (owner-readable rack), `tables/{id}/secret/state` (full match state, no client access).
+Firestore layout: `tables/{id}` (public table view and coin pool), `tables/{id}/hands/{uid}` (owner-readable rack), `tables/{id}/secret/state` (full match state, no client access), `wallets/{uid}` (owner-readable balance, server writes only).
 
 ## License
 
