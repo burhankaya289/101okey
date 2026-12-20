@@ -18,10 +18,11 @@ interface Props {
   dragId: number | null;        // tile currently lifted
   overSlot: number | null;
   onTilePointerDown: (e: React.PointerEvent, tileId: number, slot: number) => void;
+  onDiscardTile: (tileId: number) => void;
   landing: React.MutableRefObject<{ id: number; rect: DOMRect } | null>;
 }
 
-export function Rack({ tiles, order, selectedId, onSelect, flipped, isOkey, hiddenIds, countGroups, highlightId, dragId, overSlot, onTilePointerDown, landing }: Props) {
+export function Rack({ tiles, order, selectedId, onSelect, flipped, isOkey, hiddenIds, countGroups, highlightId, dragId, overSlot, onTilePointerDown, onDiscardTile, landing }: Props) {
   const byId = new Map(tiles.map((t) => [t.id, t]));
   const rackRef = useRef<HTMLDivElement>(null);
   const rects = useRef(new Map<number, DOMRect>());
@@ -84,6 +85,7 @@ export function Rack({ tiles, order, selectedId, onSelect, flipped, isOkey, hidd
                   style={{ gridColumn: i + 1, gridRow: 1 }}
                   onPointerDown={(e) => { if (tile && !hiddenIds.has(tile.id) && e.button === 0) onTilePointerDown(e, tile.id, idx); }}
                   onClick={() => { if (tile && !hiddenIds.has(tile.id)) onSelect(tile.id); }}
+                  onDoubleClick={() => { if (tile && !hiddenIds.has(tile.id)) onDiscardTile(tile.id); }}
                 >
                   {tile && (
                     <div data-tile={tile.id} style={{ width: '100%', height: '100%', visibility: hidden ? 'hidden' : 'visible' }}>
