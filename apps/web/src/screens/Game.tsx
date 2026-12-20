@@ -478,10 +478,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <span className={`hint ${warn ? 'warn' : ''}`}>{hint}</span>
           <span className="spacer" />
           {canPress && <button className="tbtn accent sm" disabled={busy} onClick={() => play({ type: 'pressIslek' })}>{t('game.islek')}</button>}
-          {myTurn && hand.phase === 'draw' && <>
-            <button className="tbtn sm" disabled={busy} onClick={() => play({ type: 'draw' })}>{t('game.draw')}</button>
-            <button className="tbtn sm" disabled={busy || !sideTakeable} onClick={() => play({ type: 'takeSide' })}>{t('game.takeSide')}</button>
-          </>}
+          {myTurn && hand.phase === 'draw' && <span className="draw-help">Çekmek için desteye veya yandaki taşa çift tıkla</span>}
           {myTurn && settings.rules.k5 && me?.opened === 'none' && !me.declaredPairs && !stage && <button className="tbtn ghost sm" disabled={busy} onClick={() => play({ type: 'declarePairs' })}>{t('game.declare')}</button>}
           {myTurn && hand.phase === 'act' && !stage && <>
             {single && isOkey(single.tile) && <button className="tbtn ghost sm" onClick={flipSelected}>{t('game.flipOkey')}</button>}
