@@ -161,7 +161,7 @@ async function seatUser(tx: Transaction, tableId: string, doc: TableDoc, uid: st
   const seats = [...doc.seats, { uid, name }];
   if (seats.length === 4) {
     const match = startMatch(doc.settings, seats, (Math.random() * 2 ** 32) >>> 0, now);
-    writeMatch(tx, tableId, match, now, { seats, seatCount: 4 });
+    writeMatch(tx, tableId, match, now, { seats, seatCount: 4, coinPool: Number(doc.coinPool ?? 0) + TABLE_ENTRY_FEE });
   } else {
     tx.update(tables.doc(tableId), { seats, seatCount: seats.length, coinPool: Number(doc.coinPool ?? 0) + TABLE_ENTRY_FEE, updatedAt: now, serverNow: now });
   }
