@@ -2,7 +2,7 @@
 
 Online 4-player **101 Okey** (Turkish rummy) for the browser: create a table, share a six-letter code, pick your house rules, play.
 
-**Live:** https://okey101-ce391.web.app
+**Configured live URL:** https://okey101-ce391.web.app (deployment target is not verified as the user's Firebase project; do not deploy here without confirming ownership).
 
 The rules engine runs only on the server (Firebase Functions), so clients can't cheat: every move is validated against the full match state and players only ever receive their own rack plus a public view of the table.
 
@@ -30,10 +30,16 @@ The rules engine runs only on the server (Firebase Functions), so clients can't 
 - **Turn timer with server clock sync**, automatic timeout discards, reconnect-safe state.
 - **Guest play**: anonymous Firebase auth with per-tab sessions, so you can test four seats from four tabs.
 - **Solo vs AI**: create a private table against three server-controlled AI opponents; bot turns run through the same validated match engine as human moves.
+- **Virtual coin wallet**: new accounts start with 1,000 coins, each real seat pays 100 coins, a waiting-room exit refunds the fee, a match winner receives the contributed pool, and a 250-coin daily claim is available. Coins have no cash value.
+- **Installable web app**: PWA manifest, branded app icon and a minimal offline shell; gameplay still requires an internet connection.
 - **Responsive table** that works from phones to wide desktops.
 - **Bot harness**: four bots play complete matches through the emulated backend as an end-to-end test.
 
 UI is Turkish (all strings in `packages/shared/src/i18n/tr.ts`); the engine and code are in English.
+
+## Android package
+
+A Capacitor 8 configuration and a manual GitHub Actions APK build are included. Before running the `Android APK` workflow, add these six Firebase web-app values as GitHub Actions secrets: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, and `VITE_FIREBASE_APP_ID`. The workflow produces a debug APK for device testing, not a Play Store release. A Play Store release still needs a production Firebase project, an upload keystore, Play Console setup, privacy/data-safety disclosures, and real ads / billing integrations.
 
 ## Tech stack
 
