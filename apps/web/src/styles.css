@@ -432,3 +432,12 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .game .tbtn:not(.ghost):not(.danger){background:linear-gradient(180deg,#ffdb79,#f3a82f);color:#4d2500;box-shadow:0 3px 0 #bd7421;font-weight:900}
 .game .tbtn.ghost{background:#ffffff12;border:1px solid #ffffff35;color:#fff}
 @media(max-width:640px){.game .table{border-radius:4px}.game .rack{padding:5px 3px}.game .rack .slot .tile .dot{width:6px;height:6px;border-width:1px}}
+
+/* Clear individual rack slots and show the hand total above the rack. */
+.game .rack .rowr { gap: 3px; }
+.game .rack .slot { background:rgba(255,255,255,.16); box-shadow:inset 0 0 0 1px #f4d4a5, inset 0 1px 3px #4b2618; border-radius:3px; }
+.game .rack .slot.reserved { border:1px dashed #ffe0a8; }
+.game .rack-area { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.game .rack-value { text-align:center; color:#ffe4ad; font-size:12px; font-weight:800; letter-spacing:.06em; text-shadow:0 1px 3px #000; }
+.game .rack-value b { color:#fff; font-size:17px; margin-left:6px; }
+.game .open-now { background:linear-gradient(180deg,#8cf0bd,#32bd83)!important; color:#073b2b!important; box-shadow:0 3px 0 #16845a!important; }
