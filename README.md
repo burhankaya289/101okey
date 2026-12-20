@@ -2,7 +2,7 @@
 
 Online 4-player **101 Okey** (Turkish rummy) for the browser: create a table, share a six-letter code, pick your house rules, play.
 
-**Configured live URL:** https://okey101-ce391.web.app (deployment target is not verified as the user's Firebase project; do not deploy here without confirming ownership).
+**Deployment:** No verified production Firebase project is connected yet. Local Firebase emulators use the safe demo project ID `demo-101okey`.
 
 The rules engine runs only on the server (Firebase Functions), so clients can't cheat: every move is validated against the full match state and players only ever receive their own rack plus a public view of the table.
 
@@ -91,7 +91,7 @@ Run a full four-bot match as a smoke test:
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8180 npx tsx scripts/e2e-bots.ts 1
 ```
 
-Deploy to your own Firebase project (edit `.firebaserc` first):
+Deploy to your own Firebase project only after setting `.firebaserc` and `apps/web/.env` to your own Firebase project:
 
 ```bash
 npm run build && firebase deploy --only firestore:rules,functions,hosting
