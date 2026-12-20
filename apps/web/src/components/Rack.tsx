@@ -130,6 +130,7 @@ export function sortedMeldOrder(tiles: Tile[], groups: number[][], okeyNumber: n
     if (index < groups.length - 1) result.push(null);
   });
   const leftovers = tiles.filter((tile) => !grouped.has(tile.id)).sort((a, b) => ci(a) - ci(b) || val(a) - val(b));
+  if (result.length && leftovers.length) result.push(null);
   result.push(...leftovers.map((tile) => tile.id));
   const out: (number | null)[] = Array(SLOTS).fill(null);
   result.slice(0, SLOTS).forEach((id, index) => { out[index] = id; });
