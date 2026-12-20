@@ -1,17 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSeated() {
+      let seats = resource.data.seats;
+      return signedIn()
+        && seats is list
+        && seats.size() > 0
+        && (
+          seats[0].uid == request.auth.uid
+          || (seats.size() > 1 && seats[1].uid == request.auth.uid)
+          || (seats.size() > 2 && seats[2].uid == request.auth.uid)
+          || (seats.size() > 3 && seats[3].uid == request.auth.uid)
+        );
+    }
+
     match /wallets/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
+
     match /tables/{tableId} {
-      allow read: if request.auth != null;
+      // Public tables can be observed by signed-in players. Private friend rooms
+      // are visible only to users already seated in that room.
+      allow read: if signedIn()
+        && (resource.data.isPublic == true || isSeated());
       allow write: if false;
+
       match /hands/{uid} {
-        allow read: if request.auth != null && request.auth.uid == uid;
+        allow read: if signedIn() && request.auth.uid == uid;
         allow write: if false;
       }
+
       match /secret/{doc} {
         allow read, write: if false;
       }
