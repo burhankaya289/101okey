@@ -14,6 +14,7 @@ const json = (body: unknown, status = 200) =>
 function sanitizeSettings(raw: any): TableSettings {
   const rules = { ...DEFAULT_SETTINGS.rules };
   for (const key of Object.keys(rules) as (keyof typeof rules)[]) rules[key] = !!raw?.rules?.[key];
+  if (raw?.doubling === true) rules.k4 = true;
   const hands = Number.isInteger(Number(raw?.hands)) && Number(raw.hands) >= 1 && Number(raw.hands) <= 10 ? Number(raw.hands) as TableSettings["hands"] : DEFAULT_SETTINGS.hands;
   const tableFee = Math.min(100000, Math.max(10, Math.round(Number(raw?.tableFee) || DEFAULT_SETTINGS.tableFee)));
   return {
