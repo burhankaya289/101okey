@@ -408,7 +408,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <Plate seat={rel(2)} cls="" />
           <div className="stock">
             <div>
-              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => beginSourceDrag(e, 'deck')} onClick={() => { if (suppressSourceClick.current) { suppressSourceClick.current = false; return; } if (myTurn && hand.phase === 'draw') void play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
+              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => beginSourceDrag(e, 'deck')} onDoubleClick={(e) => { e.preventDefault(); if (myTurn && hand.phase === 'draw') void play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
                 <span className="n" style={{ color: 'var(--ivory)', fontSize: 18 }}>{hand.deckCount}</span>
               </div>
               <div className="count-label">{t('game.deck')}</div>
@@ -500,7 +500,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <div className="sides">
             <div className="side">
               <span>{name(leftSeat)}</span>
-              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} onClick={() => { if (suppressSourceClick.current) { suppressSourceClick.current = false; return; } if (myTurn && hand.phase === 'draw' && sideTakeable) void play({ type: 'takeSide' }); }} /> : null}</div>
+              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} onDoubleClick={(e) => { e.preventDefault(); if (myTurn && hand.phase === 'draw' && sideTakeable) void play({ type: 'takeSide' }); }} /> : null}</div>
             </div>
             <div className="side side-mine">
               <div className={myTurn && hand.phase === "act" && selectedTile && !stage ? "slot discard-target" : "slot"} data-discard-drop onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
