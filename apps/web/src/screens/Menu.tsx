@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AppAppUser } from '../hooks/useAuth';
+import type { AppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@okey101/shared';
 import { api } from '../api';
