@@ -213,11 +213,11 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       const d = dragRef.current;
       if (!d) return;
       setD(null);
-      if (!d.active) return;
       if (d.source === 'deck' || d.source === 'side') {
-        if (d.active) void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' });
+        if (myTurn && hand.phase === 'draw') void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' });
         return;
       }
+      if (!d.active) return;
       const ghostRect = new DOMRect(e.clientX - d.w / 2, e.clientY - d.h / 2, d.w, d.h);
       const o = orderRef.current.slice();
       if (d.overGroup !== null && stageRef.current) {
