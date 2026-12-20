@@ -401,3 +401,34 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 
 /* Allow all ten hand-count choices to wrap on narrow screens. */
 .seg { flex-wrap: wrap; max-width: 100%; }
+
+
+/* Reference-inspired blue felt and ivory tiles */
+.game{background:linear-gradient(180deg,#20104b,#110b2d);color:#fff}
+.game .topbar{background:linear-gradient(90deg,#5127a3,#32156e);border:1px solid #a77aff55;border-radius:14px 14px 0 0}
+.game .table{background:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px),radial-gradient(ellipse at 50% 40%,#1476bd 0%,#07538e 58%,#063d72 100%);background-size:28px 28px,28px 28px,auto;border:2px solid #58b9f5;border-radius:5px;box-shadow:inset 0 0 0 5px #062e5b66,inset 0 0 70px #00284f88,0 12px 30px #08051d77}
+.game .plate{background:linear-gradient(180deg,#123f78f2,#092c59f2);border:1px solid #63c5ff66;border-radius:24px;box-shadow:0 4px 12px #001a3b88,inset 0 1px #ffffff30}
+.game .plate.active{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c,0 0 20px #ffd45c88}
+.game .stock .draw-source{cursor:grab;touch-action:none;user-select:none}
+.game .stock .count-label{color:#d5ecff;font-weight:700}
+.game .corner .slot{border:1px solid #8acfff;background:#ffffff18;border-radius:4px}
+.game .melds{align-content:flex-start;justify-content:flex-start;padding:16px}
+.game .meld{background:#062c5580;border:1px solid #73caff55;border-radius:5px;padding:4px}
+.game .rack{background:linear-gradient(180deg,#b77a43 0%,#87502c 100%);border:1px solid #e9b77d;border-radius:5px;padding:9px;box-shadow:inset 0 3px 8px #542b16aa,0 6px 14px #001a3b88}
+.game .rack .slot{background:transparent}
+.game .tile{background:linear-gradient(145deg,#fff 0%,#fffaff 78%,#e9e2ef 100%);border:1px solid #d9d4e1;border-radius:4px;box-shadow:0 2px 0 #b9b1c2,0 4px 8px #001a3b44,inset 0 1px #fff;color:#111827}
+.game .tile.red{color:#ed145b}.game .tile.blue{color:#0798d4}.game .tile.yellow{color:#e9a000}.game .tile.black{color:#252525}
+.game .tile .dot{background:currentColor}
+.game .tile.back,.game .tile.joker{background:linear-gradient(145deg,#5e9fe0,#174d91);border:2px solid #b8e6ff;box-shadow:0 3px 0 #07366c,0 7px 12px #001b3c88}
+.game .tile.selected{transform:translateY(-9px);box-shadow:0 0 0 2px #ffd34f,0 8px 14px #001a3b77}
+.game .rack .slot .tile .n{font-weight:900}
+.game .rack .slot .tile .dot{width:10px;height:10px;border:2px solid #fff}
+.game .tile.marked{outline:2px solid #ffd34f}
+.game .bottom{background:linear-gradient(180deg,#2b1756,#1b103b);border:1px solid #ffffff18;border-radius:0 0 14px 14px}
+.game .hint{color:#e6d8ff}
+.game .discard-target{outline:2px dashed #ffd34f;outline-offset:3px;background:#ffd34f22}
+.game .discard-target::after{content:'AT';color:#fff0bd;font-size:10px;font-weight:900}
+.game .tbtn{border-radius:8px}
+.game .tbtn:not(.ghost):not(.danger){background:linear-gradient(180deg,#ffdb79,#f3a82f);color:#4d2500;box-shadow:0 3px 0 #bd7421;font-weight:900}
+.game .tbtn.ghost{background:#ffffff12;border:1px solid #ffffff35;color:#fff}
+@media(max-width:640px){.game .table{border-radius:4px}.game .rack{padding:5px 3px}.game .rack .slot .tile .dot{width:6px;height:6px;border-width:1px}}
