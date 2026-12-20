@@ -41,19 +41,6 @@ async function chargeCoins(tx: Transaction, uid: string, amount: number): Promis
   return balance - amount;
 }
 
-async function creditCoins(tx: Transaction, uid: string, amount: number): Promise<number> {
-  const ref = wallets.doc(uid);
-  const snap = await tx.get(ref);
-  const balance = snap.exists ? Number(snap.get('balance') ?? 0) : STARTING_COINS;
-  tx.set(ref, {
-    balance: balance + amount,
-    lastDailyClaimDate: snap.exists ? (snap.get('lastDailyClaimDate') ?? null) : null,
-    createdAt: snap.exists ? (snap.get('createdAt') ?? Date.now()) : Date.now(),
-    updatedAt: Date.now(),
-  }, { merge: true });
-  return balance + amount;
-}
-
 
 // ---------- helpers ----------
 
