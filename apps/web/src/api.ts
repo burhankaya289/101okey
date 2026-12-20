@@ -12,8 +12,15 @@ export class ApiError extends Error {
 async function call<Req, Res>(action: string, payload: Req): Promise<Res> {
   const { data, error } = await supabase.functions.invoke('player-api', { body: { action, payload } });
   if (error) {
-    const message = data?.error ?? error.message ?? 'UNKNOWN';
-    throw new ApiError(String(message).split(':')[0], message);
+    let body: any = data;
+    const context = (error as any).context;
+    if (!body && context && typeof context.json === 'function') {
+      try { body = await context.clone().json(); } catch {
+        try { body = { error: await context.clone().text() }; } catch { /* use SDK message */ }
+      }
+    }
+    const message = String(body?.error ?? error.message ?? 'UNKNOWN');
+    throw new ApiError(message.split(':')[0], message);
   }
   if (data?.error) throw new ApiError(String(data.error), String(data.error));
   return data?.data as Res;
