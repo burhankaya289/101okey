@@ -349,7 +349,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <Plate seat={rel(2)} cls="" />
           <div className="stock">
             <div>
-              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back' : 'tile back'} onPointerDown={(e) => { if (myTurn && hand.phase === 'draw') { drawStart.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } }} onPointerUp={() => { if (!drawStart.current) return; drawStart.current = null; if (myTurn && hand.phase === 'draw') play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
+              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => { if (myTurn && hand.phase === 'draw') { drawStart.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } }} onPointerUp={() => { if (!drawStart.current) return; drawStart.current = null; if (myTurn && hand.phase === 'draw') play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
                 <span className="n" style={{ color: 'var(--ivory)', fontSize: 18 }}>{hand.deckCount}</span>
               </div>
               <div className="count-label">{t('game.deck')}</div>
