@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppAppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import {
   CONST, canReplaceJoker, isOkeyTile, mod3, tileById, tryExtend, faceValue,
@@ -24,7 +24,7 @@ interface Drag {
   overSlot: number | null; overGroup: { g: number; end: 'front' | 'back' } | 'new' | null;
 }
 
-export function Game({ tableId, user, state }: { tableId: string; user: User; state: TableState }) {
+export function Game({ tableId, user, state }: { tableId: string; user: AppUser; state: TableState }) {
   const nav = useNavigate();
   const toast = useToast();
   const view = state.view!;
