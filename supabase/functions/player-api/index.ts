@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
     let result: unknown;
     switch (action) {
       case "wallet": {
-        const { data, error } = await userClient.rpc("get_wallet");
+        const { data, error } = await userClient.rpc("get_wallet", { p_name: payload.name ?? null });
         if (error) throw error;
         result = data;
         break;
