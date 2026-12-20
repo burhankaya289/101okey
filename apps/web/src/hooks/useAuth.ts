@@ -1,20 +1,37 @@
-import { onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
-import { auth, authReady } from '../firebase';
+import { supabase } from '../supabase';
 
-export function useAuth(): { user: User | null; ready: boolean } {
-  const [user, setUser] = useState<User | null>(null);
+export interface AppUser { uid: string }
+
+export function useAuth(): { user: AppUser | null; ready: boolean } {
+  const [user, setUser] = useState<AppUser | null>(null);
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    let unsub = () => {};
-    authReady.then(() => {
-      unsub = onAuthStateChanged(auth, (u) => {
-        if (u) { setUser(u); setReady(true); }
-        else signInAnonymously(auth).catch((e) => { console.error(e); setReady(true); });
-      });
+    let active = true;
+    const start = async () => {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        const { error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+      }
+      const { data } = await supabase.auth.getUser();
+      if (active) {
+        setUser(data.user ? { uid: data.user.id } : null);
+        setReady(true);
+      }
+    };
+    start().catch((error) => {
+      console.error('Supabase auth', error);
+      if (active) setReady(true);
     });
-    return () => unsub();
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setUser(session?.user ? { uid: session.user.id } : null);
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
+
   return { user, ready };
 }
 
