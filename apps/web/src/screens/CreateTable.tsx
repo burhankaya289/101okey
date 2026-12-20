@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppAppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { DEFAULT_SETTINGS, type RuleFlags, type TableSettings } from '@okey101/engine';
 import { t } from '@okey101/shared';
@@ -17,7 +17,7 @@ function Seg<T extends string | number>({ value, options, onChange }: { value: T
   );
 }
 
-export function CreateTable({ user }: { user: User }) {
+export function CreateTable({ user }: { user: AppUser }) {
   void user;
   const nav = useNavigate();
   const [s, setS] = useState<TableSettings>(structuredClone(DEFAULT_SETTINGS));
