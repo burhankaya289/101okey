@@ -41,6 +41,6 @@ Never expose a Secret key / service-role key.
 
 ## Remaining release work
 
-The React/Vite client still uses Firebase in `apps/web/src/firebase.ts`, `api.ts`, `useAuth.ts` and `useTable.ts`. The production UI is therefore not yet switched to Supabase, and the app must not be advertised as live until the client auth/API/realtime adapter is migrated and its build + multi-user end-to-end test pass.
+The React/Vite client now uses the Supabase SDK for anonymous guest auth, the `player-api` Edge Function for wallet/lobby/game actions, and Supabase Realtime for table and private-hand updates. The Firebase browser client has been removed. The GitHub Pages workflow is configured for `/101okey/`; the repository's Pages source still needs to be set to **GitHub Actions** before the site can publish.
 
-Supabase Auth anonymous sign-in must be enabled for the guest-player flow. Supabase Realtime must include `public.game_tables` and `public.game_hands`; hands remain protected by RLS and each user can only read their own row.
+Supabase Auth anonymous sign-in must be enabled for the guest-player flow. Realtime publication includes `public.game_tables` and `public.game_hands`; hands remain protected by RLS and each user can only read their own row. Run the CI and a four-distinct-guest multiplayer acceptance test before announcing the app as production-ready.
