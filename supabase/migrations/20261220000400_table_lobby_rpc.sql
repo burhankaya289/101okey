@@ -25,7 +25,7 @@ begin
   if current_balance < 100 then raise exception 'INSUFFICIENT_COINS' using errcode = 'P0001'; end if;
 
   loop
-    room_code := upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 6));
+    room_code := (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '') from generate_series(1, 6));
     exit when not exists (select 1 from public.game_tables where code = room_code and status <> 'finished');
   end loop;
 
