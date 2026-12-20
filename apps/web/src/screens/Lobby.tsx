@@ -14,7 +14,7 @@ export function Lobby({ tableId, table, user }: { tableId: string; table: TableD
   const [error, setError] = useState<string | null>(null);
   const seated = table.seats.some((s) => s.uid === user.uid);
   const rules = Object.entries(table.settings.rules).filter(([, v]) => v).map(([k]) => k);
-  const link = `${location.origin}/t/${tableId}`;
+  const link = `${location.origin}${import.meta.env.BASE_URL}#/t/${tableId}`;
 
   const join = async () => {
     setBusy(true); setError(null);
