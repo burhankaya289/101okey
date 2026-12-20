@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { startMatch, applyAction } from "./engine/turn.ts";
 import { publicView, privateView } from "./engine/views.ts";
 import type { Action, MatchState, SeatInfo, TableSettings } from "./engine/types.ts";
