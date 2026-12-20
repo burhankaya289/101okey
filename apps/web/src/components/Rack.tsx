@@ -106,12 +106,34 @@ export function reconcile(order: (number | null)[] | null, tiles: Tile[]): (numb
   const ids = new Set(tiles.map((t) => t.id));
   const o: (number | null)[] = Array.from({ length: SLOTS }, (_, i) => (order && ids.has(order[i] as number) ? (order[i] as number) : null));
   const placed = new Set(o.filter((x): x is number => x !== null));
+  let lastOccupied = o.reduce((last, id, i) => id !== null ? i : last, -1);
   for (const t of tiles) {
     if (placed.has(t.id)) continue;
-    const free = o.indexOf(null);
-    if (free >= 0) { o[free] = t.id; placed.add(t.id); }
+    let free = -1;
+    for (let i = lastOccupied + 1; i < o.length; i++) { if (o[i] === null) { free = i; break; } }
+    if (free < 0) free = o.indexOf(null);
+    if (free >= 0) { o[free] = t.id; placed.add(t.id); lastOccupied = Math.max(lastOccupied, free); }
   }
   return o;
+}
+
+export function sortedMeldOrder(tiles: Tile[], groups: number[][], okeyNumber: number): (number | null)[] {
+  const byId = new Map(tiles.map((tile) => [tile.id, tile]));
+  const grouped = new Set(groups.flat());
+  const ci = (tile: Tile) => ['red', 'yellow', 'blue', 'black', 'fake'].indexOf(tile.color);
+  const val = (tile: Tile) => tile.color === 'fake' ? okeyNumber : tile.number;
+  const result: (number | null)[] = [];
+  groups.forEach((group, index) => {
+    const valid = group.filter((id) => byId.has(id));
+    if (!valid.length) return;
+    result.push(...valid);
+    if (index < groups.length - 1) result.push(null);
+  });
+  const leftovers = tiles.filter((tile) => !grouped.has(tile.id)).sort((a, b) => ci(a) - ci(b) || val(a) - val(b));
+  result.push(...leftovers.map((tile) => tile.id));
+  const out: (number | null)[] = Array(SLOTS).fill(null);
+  result.slice(0, SLOTS).forEach((id, index) => { out[index] = id; });
+  return out;
 }
 
 export function sortedOrder(tiles: Tile[], mode: 'color' | 'number', okeyNumber: number): (number | null)[] {
