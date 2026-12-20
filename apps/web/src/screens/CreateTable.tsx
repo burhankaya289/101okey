@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AppAppUser } from '../hooks/useAuth';
+import type { AppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { DEFAULT_SETTINGS, type RuleFlags, type TableSettings } from '@okey101/engine';
 import { t } from '@okey101/shared';
