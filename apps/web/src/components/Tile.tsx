@@ -1,3 +1,4 @@
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { Tile as TileT } from '@okey101/engine';
 
 interface Props {
@@ -11,16 +12,17 @@ interface Props {
   penalized?: boolean;
   hot?: boolean;
   onClick?: () => void;
+  onPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void;
   title?: string;
   className?: string;
 }
 
-export function TileView({ tile, size = 'md', joker, selected, selectable, dim, marked, penalized, hot, onClick, title, className }: Props) {
+export function TileView({ tile, size = 'md', joker, selected, selectable, dim, marked, penalized, hot, onClick, onPointerDown, title, className }: Props) {
   const cls = ['tile', tile.color, size !== 'md' ? size : '', joker ? 'joker' : '', selected ? 'selected' : '',
     selectable ? 'selectable' : '', dim ? 'dim' : '', marked ? 'marked' : '', penalized ? 'penalized' : '', hot ? 'hot' : '', className ?? '']
     .filter(Boolean).join(' ');
   return (
-    <div className={cls} onClick={onClick} title={title} role={onClick ? 'button' : undefined}>
+    <div className={cls} onClick={onClick} onPointerDown={onPointerDown} title={title} role={onClick ? 'button' : undefined}>
       <span className="n">{marked || tile.color === 'fake' ? '' : joker ? 'OK' : tile.number}</span>
       <span className="dot" />
     </div>
