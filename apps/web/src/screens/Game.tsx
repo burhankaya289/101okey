@@ -84,6 +84,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   const orderRef = useRef(order);
   orderRef.current = order;
   const pendingDrawSlot = useRef<{ slot: number; before: Set<number> } | null>(null);
+  const suppressSourceClick = useRef(false);
 
   useEffect(() => { setSelectedId(null); setStage(null); }, [hand.handNumber, hand.turnIndex]);
   useEffect(() => { // drop staged/selected tiles that left the rack
@@ -233,8 +234,9 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       if (!d) return;
       setD(null);
       if (d.source === 'deck' || d.source === 'side') {
-        if (myTurn && hand.phase === 'draw') {
-          if (d.active && d.overSlot !== null) pendingDrawSlot.current = { slot: d.overSlot, before: new Set(rackTiles.map((tile) => tile.id)) };
+        if (d.active && myTurn && hand.phase === 'draw') {
+          suppressSourceClick.current = true;
+          if (d.overSlot !== null) pendingDrawSlot.current = { slot: d.overSlot, before: new Set(rackTiles.map((tile) => tile.id)) };
           void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' }).then((ok) => { if (!ok) pendingDrawSlot.current = null; });
         }
         return;
@@ -369,7 +371,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     );
   };
 
-  const meldsByArea = [0, 1, 2, 3].map((s) => ({ seat: s, melds: hand.melds.filter((m) => m.areaSeat === s) })).filter((g) => g.melds.length);
+  const meldsByType = (kind: 'series' | 'pairs') => [0, 1, 2, 3].map((seat) => ({ seat, melds: hand.melds.filter((m) => m.areaSeat === seat && (kind === 'pairs' ? m.kind === 'pair' : m.kind !== 'pair')) })).filter((group) => group.melds.length);
 
   let hint = '';
   let warn = false;
@@ -405,7 +407,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <Plate seat={rel(2)} cls="" />
           <div className="stock">
             <div>
-              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => beginSourceDrag(e, 'deck')} role="button" aria-label={t('game.draw')}>
+              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => beginSourceDrag(e, 'deck')} onClick={() => { if (suppressSourceClick.current) { suppressSourceClick.current = false; return; } if (myTurn && hand.phase === 'draw') void play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
                 <span className="n" style={{ color: 'var(--ivory)', fontSize: 18 }}>{hand.deckCount}</span>
               </div>
               <div className="count-label">{t('game.deck')}</div>
@@ -427,13 +429,19 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           );
         })}
         <div className="center">
-          <div className="melds">
-            {meldsByArea.map((g) => (
-              <div className="meldgroup" key={g.seat}>
-                <span className="who">{name(g.seat)}</span>
-                <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>{g.melds.map((m) => <MeldBox key={m.id} m={m} />)}</div>
+          <div className="meld-board">
+            <section className="meld-area series-area">
+              <header><b>DÜZ AÇANLAR</b><small>PERLER</small></header>
+              <div className="meld-area-content">
+                {meldsByType('series').length ? meldsByType('series').map((g) => <div className="meldgroup" key={g.seat}><span className="who">{name(g.seat)}</span><div className="meld-list">{g.melds.map((m) => <MeldBox key={m.id} m={m} />)}</div></div>) : <div className="meld-empty">Henüz düz açan yok</div>}
               </div>
-            ))}
+            </section>
+            <section className="meld-area pairs-area">
+              <header><b>ÇİFT AÇANLAR</b><small>ÇİFTLER</small></header>
+              <div className="meld-area-content">
+                {meldsByType('pairs').length ? meldsByType('pairs').map((g) => <div className="meldgroup" key={g.seat}><span className="who">{name(g.seat)}</span><div className="meld-list">{g.melds.map((m) => <MeldBox key={m.id} m={m} />)}</div></div>) : <div className="meld-empty">Henüz çift açan yok</div>}
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -491,7 +499,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <div className="sides">
             <div className="side">
               <span>{name(leftSeat)}</span>
-              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} /> : null}</div>
+              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} onClick={() => { if (suppressSourceClick.current) { suppressSourceClick.current = false; return; } if (myTurn && hand.phase === 'draw' && sideTakeable) void play({ type: 'takeSide' }); }} /> : null}</div>
             </div>
             <div className="side side-mine">
               <div className={myTurn && hand.phase === "act" && selectedTile && !stage ? "slot discard-target" : "slot"} data-discard-drop onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
