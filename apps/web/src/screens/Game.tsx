@@ -270,7 +270,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
         for (let i = 0; i + 1 < list.length; i += 2) groups.push(list.slice(i, i + 2).map((tile) => ({ tile, joker: isOkeyTile(tile, hand.okey) })));
       }
     } else {
-      groups = (count?.groups ?? []).map((ids) => ids.map((id) => pickOf(id)));
+      groups = bestOpening(rackTiles, mctx).groups.map((ids) => ids.map((id) => pickOf(id)));
     }
     setStage({ mode: 'open', groups });
   };
