@@ -19,11 +19,11 @@ export function Menu({ user }: { user: AppUser }) {
 
   useEffect(() => {
     let active = true;
-    api.getWallet().then((result) => {
+    api.getWallet(name).then((result) => {
       if (active) { setWallet(result.balance); setDailyBonusAvailable(result.dailyBonusAvailable); }
     }).catch((e) => { if (active) setError(errMessage(e)); });
     return () => { active = false; };
-  }, []);
+  }, [name]);
 
   const claimDailyBonus = async () => {
     setWalletBusy(true);
