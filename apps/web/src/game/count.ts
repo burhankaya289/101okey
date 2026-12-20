@@ -14,12 +14,13 @@ export function bestOpening(rack: Tile[], ctx: MeldContext): CountResult {
   const add = (kind: 'run' | 'set', tiles: { tile: Tile; joker: boolean }[], idx: number[]) => {
     const b = buildSlots(kind, tiles, ctx);
     if (!b) return;
-    const mask = idx.reduce((m, i) => m | (1 << i), 0);
+    const orderedIdx = tiles.map((entry) => rack.findIndex((tile) => tile.id === entry.tile.id));
+    const mask = orderedIdx.reduce((m, i) => m | (1 << i), 0);
     const pts = meldPoints(kind, b.map((x) => slotOf(x, ctx)));
     const key = mask * 1000 + pts;
     if (seen.has(key)) return;
     seen.add(key);
-    cands.push({ mask, points: pts, idx });
+    cands.push({ mask, points: pts, idx: orderedIdx });
   };
   // runs: per colour, unique numbers (choose one copy per number: prefer any), with 0..2 jokers inserted
   const byColor = new Map<string, number[]>();
