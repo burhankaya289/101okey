@@ -29,6 +29,7 @@ The rules engine runs only on the server (Firebase Functions), so clients can't 
 - **Staged opening with take-back**: lay out melds before committing; taking them back costs the penalty the rules require.
 - **Turn timer with server clock sync**, automatic timeout discards, reconnect-safe state.
 - **Guest play**: anonymous Firebase auth with per-tab sessions, so you can test four seats from four tabs.
+- **Solo vs AI**: create a private table against three server-controlled AI opponents; bot turns run through the same validated match engine as human moves.
 - **Responsive table** that works from phones to wide desktops.
 - **Bot harness**: four bots play complete matches through the emulated backend as an end-to-end test.
 
