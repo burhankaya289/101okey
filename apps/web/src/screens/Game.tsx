@@ -153,7 +153,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   }, [single, me?.opened, myTurn, hand.phase, hand.melds, mctx, stage]);
 
   // ---- staging helpers ----
-  const pickOf = (id: number): Pick => ({ tile: tileById(id), joker: flipped.has(id) });
+  const pickOf = (id: number): Pick => { const tile = tileById(id); return { tile, joker: flipped.has(id) || isOkeyTile(tile, hand.okey) }; };
   const stageTile = (id: number) => {
     setStage((st) => {
       if (!st) return st;
@@ -284,9 +284,8 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     const kind = allPairs ? 'pairs' : allSeries ? 'series' : null;
     const meets = kind === 'pairs' ? resolved.length >= pairThreshold : kind === 'series' && points >= seriesThreshold;
     if (!kind || !meets) { toast('Açmak için yeterli geçerli per bulunamadı.'); return; }
-    if (!(await play({ type: 'startOpen' }))) return;
-    await play({ type: 'open', kind, melds: resolved.map(toInput) });
-    setStage(null); setSelectedId(null);
+    const opened = await play({ type: 'open', kind, melds: resolved.map(toInput) });
+    if (opened) { setStage(null); setSelectedId(null); }
   };
   const startLay = () => { setStage({ mode: 'lay', groups: [] }); setSelectedId(null); };
   const takeBack = async () => {
@@ -341,7 +340,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       <div className={`meld ${m.kind === 'pair' ? 'pair-area' : ''}`}>
         {m.kind === 'run' && <div className={`end ${ends?.has('front') ? 'hot' : ''}`} onClick={() => ends?.has('front') && doExtend(m.id, 'front')} />}
         {m.tiles.map((mt, i) => (
-          <TileView key={mt.tile.id} tile={mt.tile} size="sm" joker={mt.joker} hot={steal?.has(i)} onClick={steal?.has(i) ? () => doSteal(m.id, i) : undefined} />
+          <TileView key={mt.tile.id} tile={mt.tile} size="sm" joker={mt.joker} marked={isOkey(mt.tile)} hot={steal?.has(i)} onClick={steal?.has(i) ? () => doSteal(m.id, i) : undefined} />
         ))}
         {m.kind !== 'pair' && <div className={`end ${ends?.has('back') ? 'hot' : ''}`} onClick={() => ends?.has('back') && doExtend(m.id, 'back')} />}
       </div>
@@ -369,7 +368,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     <div className="game">
       <div className="topbar">
         <span className="status">{t('game.hand', { n: hand.handNumber, total: settings.hands })}</span>
-        <span className="row" style={{ gap: 6 }}>{t('game.okey')} <TileView tile={okeyTile} size="xs" /></span>
+        <span className="row" style={{ gap: 6 }}>{t('game.okey')} <TileView tile={okeyTile} size="xs" marked /></span>
         
         {count && <span className="count">Açılış: <b>{count.points} / {seriesThreshold}</b> · {count.pairs} çift</span>}
         {me?.opened === 'none' && <span>{t('game.threshold', { v: fmt(seriesThreshold) })}</span>}
