@@ -91,6 +91,12 @@ Run a full four-bot match as a smoke test:
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8180 npx tsx scripts/e2e-bots.ts 1
 ```
 
+Verify the real server-controlled AI opponents, wallet fees and final payout through the emulators:
+
+```bash
+npx --yes firebase-tools emulators:exec --only auth,firestore,functions --project demo-101okey "npx tsx scripts/e2e-server-bots.ts"
+```
+
 Deploy to your own Firebase project only after setting `.firebaserc` and `apps/web/.env` to your own Firebase project:
 
 ```bash
