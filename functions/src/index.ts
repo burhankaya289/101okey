@@ -108,11 +108,15 @@ function sanitizeSettings(raw: unknown): TableSettings {
   const r = (raw ?? {}) as Partial<TableSettings>;
   const rules = { ...DEFAULT_SETTINGS.rules };
   for (const k of Object.keys(rules) as (keyof typeof rules)[]) rules[k] = !!(r.rules as any)?.[k];
-  const hands = [5, 7, 9, 11].includes(Number(r.hands)) ? (Number(r.hands) as TableSettings['hands']) : 9;
+  const hands = Number.isInteger(Number(r.hands)) && Number(r.hands) >= 1 && Number(r.hands) <= 10 ? (Number(r.hands) as TableSettings['hands']) : 5;
+  const tableFee = Math.min(100000, Math.max(10, Math.round(Number(r.tableFee) || DEFAULT_SETTINGS.tableFee)));
   const turnSeconds = Math.min(120, Math.max(10, Math.round(Number(r.turnSeconds) || 30)));
   return {
     mode: r.mode === 'teams' ? 'teams' : 'single',
     hands,
+    tableFee,
+    assisted: r.assisted !== false,
+    doubling: r.doubling === true,
     turnSeconds,
     finishReward: r.finishReward === 'opponents' ? 'opponents' : 'finisher',
     k6Mode: r.k6Mode === 'others' ? 'others' : 'self',
