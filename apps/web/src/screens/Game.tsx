@@ -59,6 +59,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   const [drag, setDrag] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const startPt = useRef({ x: 0, y: 0 });
+  const drawStart = useRef<{ x: number; y: number } | null>(null);
   const landing = useRef<{ id: number; rect: DOMRect } | null>(null);
   const stageRef = useRef<Stage | null>(null);
   stageRef.current = stage;
@@ -224,6 +225,12 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
         setOrder(o);
         return;
       }
+      const dropHit = document.elementFromPoint(e.clientX, e.clientY);
+      if (d.source === 'rack' && !stageRef.current && myTurn && hand.phase === 'act' && dropHit?.closest('[data-discard-drop]')) {
+        void play({ type: 'discard', tileId: d.id });
+        setSelectedId(null);
+        return;
+      }
       // dropped nowhere: settle back
       if (d.source === 'stage') {
         const hit = document.elementFromPoint(e.clientX, e.clientY);
@@ -237,7 +244,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
-  }, [setOrder, mctx]);
+  }, [setOrder, mctx, myTurn, hand.phase, play]);
 
   // ---- handlers ----
   const onSelect = (id: number) => {
@@ -342,7 +349,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <Plate seat={rel(2)} cls="" />
           <div className="stock">
             <div>
-              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back' : 'tile back'} onClick={() => myTurn && hand.phase === 'draw' && play({ type: 'draw' })} role="button" aria-label={t('game.draw')}>
+              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back' : 'tile back'} onPointerDown={(e) => { if (myTurn && hand.phase === 'draw') { drawStart.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } }} onPointerUp={() => { if (!drawStart.current) return; drawStart.current = null; if (myTurn && hand.phase === 'draw') play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
                 <span className="n" style={{ color: 'var(--ivory)', fontSize: 18 }}>{hand.deckCount}</span>
               </div>
               <div className="count-label">{t('game.deck')}</div>
@@ -431,7 +438,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
               <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onClick={() => myTurn && hand.phase === 'draw' && sideTakeable && play({ type: 'takeSide' })} /> : null}</div>
             </div>
             <div className="side side-mine">
-              <div className="slot" onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
+              <div className="slot discard-target" data-discard-drop onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
               <span>{seated ? t('common.you') : ''}</span>
             </div>
           </div>
