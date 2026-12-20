@@ -241,6 +241,7 @@ export const tr = {
   'err.TOO_EARLY': 'Henüz erken',
   'err.DECK_EMPTY': 'Deste boş',
   'err.TABLE_NOT_FOUND': 'Masa bulunamadı',
+  'err.INSUFFICIENT_COINS': 'Yeterli jetonun yok. Günlük ödülünü alıp tekrar dene.',
   'err.TABLE_FULL': 'Masa dolu',
   'err.NOT_SEATED': 'Bu masada oturmuyorsun',
   'err.ALREADY_SEATED': 'Zaten bir masadasın',
