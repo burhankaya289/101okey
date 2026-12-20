@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     const hands = match.seats.map((seat, index) => ({
       user_id: seat.uid,
       hand_json: privateView(match, index),
-    }));
+    })).filter((_, index) => !match.seats[index].isBot);
     const { error } = await admin.rpc("persist_match_state", {
       p_table_id: table.id,
       p_expected_updated_at: table.updated_at,
@@ -73,6 +73,18 @@ Deno.serve(async (req: Request) => {
       p_hands: hands,
     });
     if (error) throw new Error(error.message);
+  }
+
+  function runBotTurns(match: MatchState) {
+    for (let guard = 0; guard < 8 && match.status === 'playing' && match.hand && match.hand.phase !== 'finished' && match.seats[match.hand.turnSeat]?.isBot; guard++) {
+      const seat = match.hand.turnSeat;
+      if (match.hand.phase === 'draw') applyAction(match, { type: 'draw' }, { now: Date.now(), seat });
+      if (match.hand.phase === 'act') {
+        const rack = match.hand.players[seat].rack;
+        const discard = [...rack].sort((x, y) => (y.number || 0) - (x.number || 0))[0];
+        if (discard) applyAction(match, { type: 'discard', tileId: discard.id }, { now: Date.now(), seat });
+      }
+    }
   }
 
   async function maybeStart(tableId: string) {
@@ -85,6 +97,7 @@ Deno.serve(async (req: Request) => {
         seed32(),
         Date.now(),
       );
+      runBotTurns(match);
       await persist(table, match);
     }
     return tableId;
@@ -114,6 +127,19 @@ Deno.serve(async (req: Request) => {
         });
         if (error) throw error;
         result = data;
+        break;
+      }
+      case "create_bot_table": {
+        const settings = sanitizeSettings(payload.settings);
+        const { data, error } = await userClient.rpc("create_game_table", { p_name: payload.name, p_settings: settings, p_is_public: false });
+        if (error) throw error;
+        const bots = ["MaviBot", "ZekiBot", "UstaBot"].map((name) => ({ uid: crypto.randomUUID(), name, isBot: true }));
+        const { data: created, error: getError } = await admin.from("game_tables").select("seats").eq("id", data.tableId).single();
+        if (getError || !created) throw getError ?? new Error("TABLE_NOT_FOUND");
+        const { error: updateError } = await admin.from("game_tables").update({ seats: [...created.seats, ...bots], seat_count: 4 }).eq("id", data.tableId);
+        if (updateError) throw updateError;
+        await maybeStart(data.tableId);
+        result = { tableId: data.tableId };
         break;
       }
       case "join_table":
@@ -160,6 +186,7 @@ Deno.serve(async (req: Request) => {
         } else {
           applyAction(match, actionData, { now, seat });
         }
+        runBotTurns(match);
         await persist(table, match);
         result = { ok: true, serverNow: now };
         break;
