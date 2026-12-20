@@ -322,6 +322,7 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .home-action:disabled { opacity:.6; }
 .action-quick { background:linear-gradient(135deg,#ff5c98,#f03f88); }
 .action-create { background:linear-gradient(135deg,#528cff,#6558e8); }
+.action-bot { background:linear-gradient(135deg,#9b5de5,#6c55dc); }
 .action-icon { width:42px; height:42px; display:grid; place-items:center; flex:none; border-radius:13px; background:#ffffff25; font-size:23px; font-weight:900; }
 .action-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .action-copy b { font-size:17px; color:#fff; }
