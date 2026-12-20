@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@okey101/shared';
+import { DEFAULT_SETTINGS } from '@okey101/engine';
 import { api } from '../api';
 import { errMessage } from '../errors';
 import { getStoredName, setStoredName } from '../hooks/useAuth';
@@ -75,11 +76,14 @@ export function Menu({ user }: { user: AppUser }) {
             <input className="input" value={name} maxLength={16} onChange={(e) => setName(e.target.value)} placeholder={t('menu.namePlaceholder')} />
           </label>
           <div className="home-actions">
+            <button className="home-action action-quick" disabled={!!busy} onClick={() => run('ai', () => api.createBotTable({ name, settings: DEFAULT_SETTINGS }))}>
+              <span className="action-icon">🤖</span><span className="action-copy"><b>{busy === 'ai' ? 'YZ hazırlanıyor…' : 'YZ’ye Karşı Oyna'}</b><small>3 yapay zekâ rakibe karşı oyna</small></span><span className="action-arrow">›</span>
+            </button>
             <button className="home-action action-quick" disabled={!!busy} onClick={() => run('find', () => api.findTable({ name }))}>
-              <span className="action-icon">⚡</span><span className="action-copy"><b>{busy === 'find' ? 'Masa aranıyor…' : 'Hemen Oyna'}</b><small>Rastgele bir masaya katıl</small></span><span className="action-arrow">›</span>
+              <span className="action-icon">⚡</span><span className="action-copy"><b>{busy === 'find' ? 'Masa aranıyor…' : 'Hemen Oyna'}</b><small>Gerçek oyuncularla eşleş</small></span><span className="action-arrow">›</span>
             </button>
             <button className="home-action action-create" disabled={!!busy} onClick={() => { setStoredName(name); nav('/create'); }}>
-              <span className="action-icon">＋</span><span className="action-copy"><b>Masa Kur</b><small>Kendi oyun kurallarını seç</small></span><span className="action-arrow">›</span>
+              <span className="action-icon">＋</span><span className="action-copy"><b>Masa Kur</b><small>Canlı veya arkadaşlarınla özel masa kur</small></span><span className="action-arrow">›</span>
             </button>
           </div>
           <div className="join-panel">
