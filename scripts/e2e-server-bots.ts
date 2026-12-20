@@ -46,6 +46,33 @@ async function main() {
 
   const bonus = await callable<{ balance: number; claimed: boolean }>(human.token, 'claimDailyBonus', {});
   if (!bonus.claimed || bonus.balance !== 1250) throw new Error('Daily bonus did not credit 250 coins');
+  const duplicateBonus = await callable<{ balance: number; claimed: boolean }>(human.token, 'claimDailyBonus', {});
+  if (duplicateBonus.claimed || duplicateBonus.balance !== 1250) throw new Error('Daily bonus was claimable twice');
+
+  // Exercise a real private friend room, room-code join and waiting-room refund.
+  const friend = await signIn();
+  const friendInitial = await callable<{ balance: number }>(friend.token, 'getWallet', {});
+  if (friendInitial.balance !== 1000) throw new Error('Friend wallet was not initialized');
+  const room = await callable<{ tableId: string; code: string }>(human.token, 'createTable', {
+    name: 'Room Host',
+    isPublic: false,
+    settings: { mode: 'single', hands: 5, turnSeconds: 10, finishReward: 'finisher', k6Mode: 'self', rules: Object.fromEntries(
+      ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10'].map((key) => [key, false]),
+    ) },
+  });
+  await callable(friend.token, 'joinTable', { name: 'Friend', code: room.code });
+  const roomDoc = await db.doc(`tables/${room.tableId}`).get();
+  if (roomDoc.get('seatCount') !== 2 || roomDoc.get('coinPool') !== 200) {
+    throw new Error('Friend room join did not seat both players and add both entry fees');
+  }
+  const friendAfterJoin = await callable<{ balance: number }>(friend.token, 'getWallet', {});
+  if (friendAfterJoin.balance !== 900) throw new Error('Friend room did not charge 100 coins');
+  await callable(friend.token, 'leaveTable', { tableId: room.tableId });
+  const friendAfterLeave = await callable<{ balance: number }>(friend.token, 'getWallet', {});
+  const roomAfterLeave = await db.doc(`tables/${room.tableId}`).get();
+  if (friendAfterLeave.balance !== 1000 || roomAfterLeave.get('seatCount') !== 1 || roomAfterLeave.get('coinPool') !== 100) {
+    throw new Error('Waiting-room exit did not refund the player and remove their entry from the prize pool');
+  }
 
   const rules = Object.fromEntries(
     ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10'].map((key) => [key, false]),
@@ -55,8 +82,8 @@ async function main() {
     settings: { mode: 'single', hands: 5, turnSeconds: 10, finishReward: 'finisher', k6Mode: 'self', rules },
   });
   const walletAfterEntry = await callable<{ balance: number }>(human.token, 'getWallet', {});
-  if (walletAfterEntry.balance !== 1150) {
-    throw new Error(`Bot table entry fee was not charged: expected 1150, got ${walletAfterEntry.balance}`);
+  if (walletAfterEntry.balance !== 1050) {
+    throw new Error(`Bot table entry fee was not charged: expected 1050, got ${walletAfterEntry.balance}`);
   }
 
   const secretRef = db.doc(`tables/${created.tableId}/secret/state`);
@@ -130,7 +157,7 @@ async function main() {
   if (!paid) throw new Error('Finished match prize settlement did not run');
 
   const finalWallet = await callable<{ balance: number }>(human.token, 'getWallet', {});
-  if (finalWallet.balance < 1150) throw new Error(`Wallet balance unexpectedly fell to ${finalWallet.balance}`);
+  if (finalWallet.balance < 1050) throw new Error(`Wallet balance unexpectedly fell to ${finalWallet.balance}`);
   const table = await tableRef.get();
   if (Number(table.get('coinPool')) !== 100) throw new Error('Bot table counted fake bot entry fees in the prize pool');
 
