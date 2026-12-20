@@ -534,3 +534,33 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .game .rack.dragging .slot { cursor:grabbing; }
 .game .drag-ghost { position:fixed!important; z-index:9999!important; pointer-events:none!important; opacity:1!important; filter:drop-shadow(0 16px 18px rgba(0,0,0,.58)) drop-shadow(0 0 7px rgba(111,225,255,.65))!important; will-change:left,top,transform; }
 .game .drag-ghost .tile { width:100%; height:100%; transform:scale(1.08) rotate(-4deg); outline:2px solid rgba(255,255,255,.8); }
+
+
+/* Reference-matched 101 Okey table: green felt, wooden rack, separate opening zones. */
+.game{background:linear-gradient(135deg,#28105f,#120b32)!important;color:#fff!important;padding:10px!important;gap:8px!important}
+.game .topbar{background:linear-gradient(90deg,#5c2caa,#32136f)!important;border:1px solid #9e75e8!important;border-radius:12px 12px 0 0!important;color:#fff!important}
+.game .table{background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#ffffff0b 0 1px,transparent 1px 28px),radial-gradient(ellipse at 50% 45%,#087a36 0%,#05602c 58%,#03441f 100%)!important;border:4px solid #f5d64e!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #fff3a822,inset 0 0 75px #002d1288,0 10px 28px #09051f99!important;}
+.game .center{padding:8px 10px 12px!important;overflow:auto!important;}
+.game .meld-board{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(180px,.8fr);gap:12px;width:100%;height:100%;min-height:170px;align-items:stretch;}
+.game .meld-area{min-width:0;display:flex;flex-direction:column;border:1px solid #b9e7b544;border-radius:8px;background:rgba(0,43,18,.48);box-shadow:inset 0 0 0 1px #ffffff08;overflow:hidden;}
+.game .meld-area>header{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#002e18aa;border-bottom:1px solid #b9e7b533;color:#fff2b7;font-size:11px;letter-spacing:.12em;}
+.game .meld-area>header small{font-size:9px;color:#b8e8c5;letter-spacing:.1em;}
+.game .meld-area-content{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px;overflow:auto;min-height:0;}
+.game .meld-area .meldgroup{align-items:flex-start;gap:5px;padding-bottom:8px;border-bottom:1px solid #ffffff17;}
+.game .meld-area .meldgroup:last-child{border-bottom:0;}
+.game .meld-area .who{color:#ffe58b;font-weight:800;font-size:10px;}
+.game .meld-area .meld-list{display:flex;flex-wrap:wrap;gap:7px;align-items:flex-start;}
+.game .meld-area .meld{background:#002e1c99!important;border:1px solid #8bcf9c66!important;border-radius:4px!important;padding:3px!important;}
+.game .meld-empty{margin:auto;color:#c0e4c9aa;font-size:11px;text-align:center;padding:22px 8px;}
+.game .plate{background:linear-gradient(180deg,#173f27,#082b18)!important;border:1px solid #b5e3a866!important;border-radius:10px!important;}
+.game .plate.active{border-color:#ffdf55!important;box-shadow:0 0 0 2px #ffdf55,0 0 18px #ffdf5577!important;}
+.game .rack{background:linear-gradient(180deg,#e8b879 0%,#bd7b3f 48%,#e6ad6d 51%,#a96534 100%)!important;border:2px solid #f3c78d!important;border-radius:8px!important;box-shadow:inset 0 2px 8px #62331388,0 6px 14px #001b0c99!important;}
+.game .rack .slot{background:#fff1d522!important;border:1px solid #75421e66!important;border-radius:3px!important;}
+.game .tile{background:linear-gradient(145deg,#fff 0%,#fffaff 78%,#e9e2ef 100%)!important;border:1px solid #d9d4e1!important;border-radius:4px!important;color:#111827!important;box-shadow:0 2px 0 #b9b1c2,0 4px 7px #001b0c44!important;}
+.game .tile.red{color:#ed145b!important}.game .tile.blue{color:#0798d4!important}.game .tile.yellow{color:#e9a000!important}.game .tile.black{color:#252525!important}
+.game .tile.back,.game .tile.joker{background:linear-gradient(145deg,#277fba,#074a78)!important;border:2px solid #a9ddff!important;}
+.game .bottom{background:linear-gradient(180deg,#32166f,#1c0e43)!important;border:1px solid #ffffff22!important;border-radius:0 0 12px 12px!important;}
+.game .tbtn:not(.ghost):not(.danger){background:linear-gradient(180deg,#ffe27d,#e9a92d)!important;color:#442500!important;box-shadow:0 3px 0 #a96820!important;}
+.game .stock .draw-source{cursor:grab;touch-action:none;}
+.game .rack .slot{touch-action:pan-y;}
+@media(max-width:760px){.game .meld-board{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) minmax(100px,.75fr);}.game .center{padding:5px!important}.game .meld-area-content{padding:6px}.game .meld-area>header{padding:5px 8px}}
