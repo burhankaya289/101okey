@@ -205,7 +205,7 @@ export const createBotTable = onCall(async (req: CallableRequest<{ name: string;
     { uid: `bot:${ref.id}:2`, name: 'Pembe Bot' },
     { uid: `bot:${ref.id}:3`, name: 'Mor Bot' },
   ];
-  const settings = sanitizeSettings(req.data?.settings);
+  const settings = req.data?.settings ? sanitizeSettings(req.data.settings) : DEFAULT_SETTINGS;
   const doc: TableDoc = {
     code: randomCode(), isPublic: false, status: 'playing', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
     settings, seats, seatCount: 4, coinPool: TABLE_ENTRY_FEE, viewJson: null,
