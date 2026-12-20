@@ -21,7 +21,7 @@ export function TileView({ tile, size = 'md', joker, selected, selectable, dim, 
     .filter(Boolean).join(' ');
   return (
     <div className={cls} onClick={onClick} title={title} role={onClick ? 'button' : undefined}>
-      <span className="n">{tile.color === 'fake' ? '' : joker ? 'OK' : tile.number}</span>
+      <span className="n">{marked || tile.color === 'fake' ? '' : joker ? 'OK' : tile.number}</span>
       <span className="dot" />
     </div>
   );
