@@ -120,7 +120,10 @@ export interface RuleFlags {
 
 export interface TableSettings {
   mode: 'single' | 'teams';
-  hands: 5 | 7 | 9 | 11;
+  hands: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+  tableFee: number;
+  assisted: boolean;
+  doubling: boolean;
   turnSeconds: number;
   finishReward: 'finisher' | 'opponents'; // 3.5 (teams only)
   k6Mode: 'self' | 'others';
@@ -147,7 +150,10 @@ export const CONST = {
 
 export const DEFAULT_SETTINGS: TableSettings = {
   mode: 'single',
-  hands: 9,
+  hands: 5,
+  tableFee: 100,
+  assisted: true,
+  doubling: false,
   turnSeconds: 30,
   finishReward: 'finisher',
   k6Mode: 'self',
