@@ -12,7 +12,7 @@ import type { TableState } from '../hooks/useTable';
 import { useServerClock } from '../hooks/useTable';
 import { useToast } from '../components/Toast';
 import { TileBack, TileView } from '../components/Tile';
-import { Rack, reconcile, sortedOrder } from '../components/Rack';
+import { Rack, reconcile, sortedMeldOrder, sortedOrder } from '../components/Rack';
 import { ScoreBoard } from '../components/ScoreBoard';
 import { bestOpening } from '../game/count';
 import { groupPossible, insertAt, resolveGroup, toInput, tryAppend, type Pick, type Resolved } from '../game/staging';
@@ -420,6 +420,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: User; st
             {me && me.opened !== 'none' && <button className="tbtn sm" disabled={busy} onClick={startLay}>{t('game.layStart')}</button>}
             <button className="tbtn sm" disabled={busy || !single} onClick={doDiscard}>{t('game.discard')}</button>
           </>}
+          <button className="tbtn ghost sm" onClick={() => setOrder(sortedMeldOrder(rackTiles, bestOpening(rackTiles, mctx).groups, hand.okey.number))} title="Geçerli perleri gruplandır ve aralarına boşluk koy">Per Diz</button>
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'color', hand.okey.number))} title="Renge göre diz">Renk</button>
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'number', hand.okey.number))} title="Sayıya göre diz">Sayı</button>
         </div>
