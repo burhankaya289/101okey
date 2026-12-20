@@ -19,7 +19,7 @@ import { groupPossible, insertAt, resolveGroup, toInput, tryAppend, type Pick, t
 
 interface Stage { mode: 'open' | 'lay'; groups: Pick[][] }
 interface Drag {
-  id: number; source: 'rack' | 'stage'; fromSlot: number | null; fromGroup: number | null;
+  id: number; source: 'rack' | 'stage' | 'deck' | 'side'; fromSlot: number | null; fromGroup: number | null;
   x: number; y: number; w: number; h: number; active: boolean;
   overSlot: number | null; overGroup: { g: number; end: 'front' | 'back' } | 'new' | null;
 }
@@ -190,6 +190,13 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     const r = el.getBoundingClientRect();
     setD({ id, source, fromSlot, fromGroup, x: e.clientX, y: e.clientY, w: r.width, h: r.height, active: false, overSlot: null, overGroup: null });
   };
+  const beginSourceDrag = (e: React.PointerEvent, source: 'deck' | 'side') => {
+    if (!myTurn || hand.phase !== 'draw' || (source === 'side' && !sideTakeable)) return;
+    e.preventDefault();
+    startPt.current = { x: e.clientX, y: e.clientY };
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setD({ id: source === 'deck' ? -1001 : -1002, source, fromSlot: null, fromGroup: null, x: e.clientX, y: e.clientY, w: r.width, h: r.height, active: false, overSlot: null, overGroup: null });
+  };
   useEffect(() => {
     const move = (e: PointerEvent) => {
       const d = dragRef.current;
@@ -207,6 +214,10 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       if (!d) return;
       setD(null);
       if (!d.active) return;
+      if (d.source === 'deck' || d.source === 'side') {
+        if (d.active) void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' });
+        return;
+      }
       const ghostRect = new DOMRect(e.clientX - d.w / 2, e.clientY - d.h / 2, d.w, d.h);
       const o = orderRef.current.slice();
       if (d.overGroup !== null && stageRef.current) {
@@ -351,7 +362,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   else hint = t('game.actPhase');
 
   const secondsToNext = view.nextHandAt ? Math.ceil((view.nextHandAt - now) / 1000) : null;
-  const ghostTile = drag?.active ? (rackTiles.find((x) => x.id === drag.id) ?? stage?.groups.flat().find((p) => p.tile.id === drag.id)?.tile) : undefined;
+  const ghostTile = drag?.active && drag.source === 'side' ? sideTile?.tile : drag?.active && (drag.source === 'rack' || drag.source === 'stage') ? (rackTiles.find((x) => x.id === drag.id) ?? stage?.groups.flat().find((p) => p.tile.id === drag.id)?.tile) : undefined;
   const stagedText = staged ? (staged.kind === 'pairs' ? t('game.stagedPairs', { n: staged.resolved.length, t: pairThreshold }) : t('game.stagedTotal', { v: fmt(staged.points), t: fmt(seriesThreshold) })) : '';
 
   return (
@@ -373,7 +384,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <Plate seat={rel(2)} cls="" />
           <div className="stock">
             <div>
-              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => { if (myTurn && hand.phase === 'draw') { drawStart.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } }} onPointerUp={() => { if (!drawStart.current) return; drawStart.current = null; if (myTurn && hand.phase === 'draw') play({ type: 'draw' }); }} role="button" aria-label={t('game.draw')}>
+              <div style={{ position: 'relative' }} className={myTurn && hand.phase === 'draw' ? 'tile hot back draw-source' : 'tile back draw-source'} onPointerDown={(e) => beginSourceDrag(e, 'deck')} role="button" aria-label={t('game.draw')}>
                 <span className="n" style={{ color: 'var(--ivory)', fontSize: 18 }}>{hand.deckCount}</span>
               </div>
               <div className="count-label">{t('game.deck')}</div>
@@ -459,7 +470,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
           <div className="sides">
             <div className="side">
               <span>{name(leftSeat)}</span>
-              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onClick={() => myTurn && hand.phase === 'draw' && sideTakeable && play({ type: 'takeSide' })} /> : null}</div>
+              <div className="slot">{sideTile ? <TileView tile={sideTile.tile} penalized={sideTile.penalized} hot={myTurn && hand.phase === 'draw' && sideTakeable} onPointerDown={(e) => beginSourceDrag(e, 'side')} onClick={() => myTurn && hand.phase === 'draw' && sideTakeable && play({ type: 'takeSide' }) /> : null}</div>
             </div>
             <div className="side side-mine">
               <div className={myTurn && hand.phase === "act" && selectedTile && !stage ? "slot discard-target" : "slot"} data-discard-drop onClick={doDiscard}>{seated && hand.discards[mySeat].length > 0 ? <TileView tile={hand.discards[mySeat].at(-1)!.tile} penalized={hand.discards[mySeat].at(-1)!.penalized} /> : <TileBack className="xs" />}</div>
@@ -478,7 +489,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
         </div>
       </div>
 
-      {ghostTile && drag && (
+      {drag?.active && drag.source === 'deck' && <div className="drag-ghost" style={{ left: drag.x, top: drag.y, width: drag.w, height: drag.h }}><TileBack /></div>}\n      {ghostTile && drag && (
         <div className="drag-ghost" style={{ left: drag.x, top: drag.y, width: drag.w, height: drag.h }}>
           <TileView tile={ghostTile} joker={flipped.has(ghostTile.id)} marked={isOkey(ghostTile) && !flipped.has(ghostTile.id)} />
         </div>
