@@ -4,7 +4,7 @@ import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import {
-  DEFAULT_SETTINGS, EngineError, applyAction, privateView, publicView, startMatch,
+  DEFAULT_SETTINGS, EngineError, applyAction, faceValue, isIslek, isOkeyTile, privateView, publicView, startMatch,
   type Action, type MatchState, type SeatInfo, type TableSettings,
 } from '@okey101/engine';
 import type { CreateTableReq, FindTableReq, JoinTableReq, LeaveTableReq, PlayActionReq, TableDoc } from '@okey101/shared';
@@ -194,7 +194,7 @@ export const createTable = onCall(async (req: CallableRequest<CreateTableReq>) =
 });
 
 /** Create a private solo table with three server-controlled AI opponents. */
-export const createBotTable = onCall(async (req: CallableRequest<{ name: string }>) => {
+export const createBotTable = onCall(async (req: CallableRequest<{ name: string; settings?: TableSettings }>) => {
   const uid = uidOf(req);
   const name = cleanName(req.data?.name);
   const now = Date.now();
@@ -205,7 +205,7 @@ export const createBotTable = onCall(async (req: CallableRequest<{ name: string 
     { uid: `bot:${ref.id}:2`, name: 'Pembe Bot' },
     { uid: `bot:${ref.id}:3`, name: 'Mor Bot' },
   ];
-  const settings = DEFAULT_SETTINGS;
+  const settings = sanitizeSettings(req.data?.settings);
   const doc: TableDoc = {
     code: randomCode(), isPublic: false, status: 'playing', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
     settings, seats, seatCount: 4, coinPool: TABLE_ENTRY_FEE, viewJson: null,
@@ -348,8 +348,20 @@ export const runBotTurn = onDocumentUpdated(
         try {
           applyAction(match, decideBotAction(match, seat), { now, seat });
         } catch (error) {
-          console.warn('Bot action fell back to timeout', { tableId, seat, error });
-          applyAction(match, { type: 'timeout' }, { now, seat: null });
+          console.warn('Bot action failed; choosing a safe fallback', { tableId, seat, error });
+          if (match.hand.phase === 'draw') {
+            applyAction(match, { type: 'draw' }, { now, seat });
+          } else {
+            const player = match.hand.players[seat];
+            const candidates = player.rack.filter((tile) => !isOkeyTile(tile, match.hand!.okey));
+            const nonIslek = candidates.filter((tile) => !isIslek(tile, match.hand!.melds, {
+              okey: match.hand!.okey, gosterge: match.hand!.gosterge, k3: match.settings.rules.k3,
+            }));
+            const pool = (nonIslek.length ? nonIslek : candidates.length ? candidates : player.rack)
+              .slice().sort((a, b) => faceValue(a, match.hand!.okey) - faceValue(b, match.hand!.okey));
+            if (!pool[0]) throw error;
+            applyAction(match, { type: 'discard', tileId: pool[0].id }, { now, seat });
+          }
         }
       }
       writeMatch(tx, tableId, match, now);
