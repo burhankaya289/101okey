@@ -10,7 +10,7 @@ import {
   type Action, type MatchState, type MeldContext, type MeldInput, type PlayerHand, type Tile, type Color,
 } from '@okey101/engine';
 
-const PROJECT = 'okey101-ce391';
+const PROJECT = 'demo-101okey';
 const AUTH = 'http://127.0.0.1:9199';
 const FN = `http://127.0.0.1:5101/${PROJECT}/europe-west1`;
 const args = process.argv.slice(2);
