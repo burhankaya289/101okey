@@ -1,11 +1,11 @@
-import type { User } from 'firebase/auth';
+import type { AppAppUser } from '../hooks/useAuth';
 import { useNavigate, useParams } from 'react-router-dom';
 import { t } from '@okey101/shared';
 import { useTable } from '../hooks/useTable';
 import { Lobby } from './Lobby';
 import { Game } from './Game';
 
-export function TableScreen({ user }: { user: User }) {
+export function TableScreen({ user }: { user: AppUser }) {
   const { id } = useParams();
   const nav = useNavigate();
   const state = useTable(id, user.uid);
