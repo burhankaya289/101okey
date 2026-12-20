@@ -1,11 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-
-if (!url || !key) {
-  throw new Error('Supabase yapılandırması eksik. VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY gerekli.');
-}
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || 'https://zdmolukipkldoykxdipo.supabase.co';
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || 'sb_publishable_bGwL5HnaQXrRJG7vSkfG8w_i6RKvQWw';
 
 export const supabase = createClient(url, key, {
   auth: {
