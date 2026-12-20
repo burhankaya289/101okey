@@ -1,4 +1,4 @@
-import type { AppAppUser } from '../hooks/useAuth';
+import type { AppUser } from '../hooks/useAuth';
 import { useNavigate, useParams } from 'react-router-dom';
 import { t } from '@okey101/shared';
 import { useTable } from '../hooks/useTable';
