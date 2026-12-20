@@ -163,7 +163,7 @@ async function seatUser(tx: Transaction, tableId: string, doc: TableDoc, uid: st
     const match = startMatch(doc.settings, seats, (Math.random() * 2 ** 32) >>> 0, now);
     writeMatch(tx, tableId, match, now, { seats, seatCount: 4 });
   } else {
-    tx.update(tables.doc(tableId), { seats, seatCount: seats.length, updatedAt: now, serverNow: now });
+    tx.update(tables.doc(tableId), { seats, seatCount: seats.length, coinPool: Number(doc.coinPool ?? 0) + TABLE_ENTRY_FEE, updatedAt: now, serverNow: now });
   }
 }
 
@@ -184,7 +184,7 @@ export const createTable = onCall(async (req: CallableRequest<CreateTableReq>) =
   const ref = tables.doc();
   const doc: TableDoc = {
     code, isPublic, status: 'waiting', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
-    settings, seats: [{ uid, name }], seatCount: 1, viewJson: null,
+    settings, seats: [{ uid, name }], seatCount: 1, coinPool: TABLE_ENTRY_FEE, viewJson: null,
   };
   await db.runTransaction(async (tx) => {
     await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
@@ -208,7 +208,7 @@ export const createBotTable = onCall(async (req: CallableRequest<{ name: string 
   const settings = DEFAULT_SETTINGS;
   const doc: TableDoc = {
     code: randomCode(), isPublic: false, status: 'playing', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
-    settings, seats, seatCount: 4, viewJson: null,
+    settings, seats, seatCount: 4, coinPool: TABLE_ENTRY_FEE, viewJson: null,
   };
   await db.runTransaction(async (tx) => {
     await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
@@ -262,7 +262,7 @@ export const findTable = onCall(async (req: CallableRequest<FindTableReq>) => {
   const ref = tables.doc();
   const doc: TableDoc = {
     code: randomCode(), isPublic: true, status: 'waiting', hostUid: uid, createdAt: now, updatedAt: now, serverNow: now,
-    settings: DEFAULT_SETTINGS, seats: [{ uid, name }], seatCount: 1, viewJson: null,
+    settings: DEFAULT_SETTINGS, seats: [{ uid, name }], seatCount: 1, coinPool: TABLE_ENTRY_FEE, viewJson: null,
   };
   await db.runTransaction(async (tx) => {
     await chargeCoins(tx, uid, TABLE_ENTRY_FEE);
@@ -286,7 +286,7 @@ export const leaveTable = onCall(async (req: CallableRequest<LeaveTableReq>) => 
     const balance = walletSnap.exists ? Number(walletSnap.get('balance') ?? 0) : STARTING_COINS;
     const seats = doc.seats.filter((s) => s.uid !== uid);
     if (seats.length === 0) tx.delete(ref);
-    else tx.update(ref, { seats, seatCount: seats.length, hostUid: seats[0].uid, updatedAt: Date.now() });
+    else tx.update(ref, { seats, seatCount: seats.length, hostUid: seats[0].uid, coinPool: Math.max(0, Number(doc.coinPool ?? 0) - TABLE_ENTRY_FEE), updatedAt: Date.now() });
     tx.set(walletRef, {
       balance: balance + TABLE_ENTRY_FEE,
       lastDailyClaimDate: walletSnap.exists ? (walletSnap.get('lastDailyClaimDate') ?? null) : null,
@@ -380,11 +380,12 @@ export const settleFinishedTable = onDocumentUpdated(
       const winners = [...new Set((match.winner?.seats ?? [])
         .map((seat) => match.seats[seat]?.uid)
         .filter((winner): winner is string => !!winner && !winner.startsWith('bot:')))];
+      const pot = Math.max(0, Number(doc.coinPool ?? 0));
       const shares = winners.map((uid, index) => ({
         uid,
-        amount: Math.floor((TABLE_ENTRY_FEE * 4) / Math.max(1, winners.length)) +
-          (index < ((TABLE_ENTRY_FEE * 4) % Math.max(1, winners.length)) ? 1 : 0),
-      }));
+        amount: Math.floor(pot / Math.max(1, winners.length)) +
+          (index < (pot % Math.max(1, winners.length)) ? 1 : 0),
+      })).filter((share) => share.amount > 0);
       const walletSnaps = await Promise.all(shares.map((share) => tx.get(wallets.doc(share.uid))));
       shares.forEach((share, index) => {
         const snap = walletSnaps[index];
