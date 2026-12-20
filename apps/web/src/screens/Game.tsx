@@ -85,7 +85,6 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   const orderRef = useRef(order);
   orderRef.current = order;
   const pendingDrawSlot = useRef<{ slot: number; before: Set<number> } | null>(null);
-  const suppressSourceClick = useRef(false);
 
   useEffect(() => { setSelectedId(null); setStage(null); }, [hand.handNumber, hand.turnIndex]);
   useEffect(() => { // drop staged/selected tiles that left the rack
@@ -235,7 +234,6 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       setD(null);
       if (d.source === 'deck' || d.source === 'side') {
         if (d.active && myTurn && hand.phase === 'draw') {
-          suppressSourceClick.current = true;
           if (d.overSlot !== null) pendingDrawSlot.current = { slot: d.overSlot, before: new Set(rackTiles.map((tile) => tile.id)) };
           void play({ type: d.source === 'deck' ? 'draw' : 'takeSide' }).then((ok) => { if (!ok) pendingDrawSlot.current = null; });
         }
