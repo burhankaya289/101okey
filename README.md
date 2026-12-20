@@ -37,6 +37,24 @@ The rules engine runs only on the server (Firebase Functions), so clients can't 
 
 UI is Turkish (all strings in `packages/shared/src/i18n/tr.ts`); the engine and code are in English.
 
+## Production deployment
+
+A manual GitHub Actions workflow is available at **Actions → Deploy production → Run workflow**. It deploys Firestore rules/indexes, Cloud Functions and Hosting to the Firebase project explicitly selected by the production project-ID secret (it does not use the demo project in `.firebaserc`).
+
+Add these repository or `production` environment secrets before running it:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+- `FIREBASE_SERVICE_ACCOUNT_JSON` — the full JSON key for a service account with permission to deploy Firebase Hosting, Cloud Functions, and Firestore rules/indexes.
+
+In Firebase Console, create/select a production project, enable **Anonymous** sign-in in Authentication, create the Firestore database in the required region, and ensure the project is on the Blaze plan for deployed Cloud Functions. Register a Web app and use its config for the six `VITE_*` secrets. Create a dedicated deployment service account, grant the minimum required deployment roles, and store its JSON key only as the GitHub secret above. Never paste the private service-account key into chat or commit it to the repository. After the workflow succeeds, the app is served at `https://PROJECT_ID.web.app`.
+
+The game is not publicly live until this workflow succeeds against the user's own production Firebase project.
+
 ## Android package
 
 A Capacitor 8 configuration and a manual GitHub Actions APK build are included. Before running the `Android APK` workflow, add these six Firebase web-app values as GitHub Actions secrets: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, and `VITE_FIREBASE_APP_ID`. The workflow produces a debug APK for device testing, not a Play Store release. A Play Store release still needs a production Firebase project, an upload keystore, Play Console setup, privacy/data-safety disclosures, and real ads / billing integrations.
