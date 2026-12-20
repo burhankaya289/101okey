@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { User } from 'firebase/auth';
+import type { AppAppUser } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@okey101/shared';
 import { api } from '../api';
 import { errMessage } from '../errors';
 import { getStoredName, setStoredName } from '../hooks/useAuth';
 
-export function Menu({ user }: { user: User }) {
+export function Menu({ user }: { user: AppUser }) {
   const nav = useNavigate();
   const [name, setName] = useState(getStoredName());
   const [code, setCode] = useState('');
