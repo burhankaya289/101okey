@@ -30,9 +30,6 @@ begin
   end loop;
 
   update public.wallets set balance = balance - 100, updated_at = now() where user_id = player_id;
-  insert into public.wallet_ledger(user_id, table_id, amount, reason)
-  values (player_id, table_id, -100, 'table_entry');
-
   insert into public.game_tables(
     id, code, is_public, status, host_uid, settings, seats, seat_count, coin_pool
   ) values (
@@ -41,6 +38,9 @@ begin
     jsonb_build_array(jsonb_build_object('uid', player_id::text, 'name', player_name)),
     1, 100
   );
+
+  insert into public.wallet_ledger(user_id, table_id, amount, reason)
+  values (player_id, table_id, -100, 'table_entry');
 
   insert into public.profiles(id, display_name) values (player_id, player_name)
   on conflict (id) do update set display_name = excluded.display_name;
