@@ -2,7 +2,7 @@ import type { Action } from '@okey101/engine';
 import type { CreateTableReq, CreateTableRes, FindTableReq, JoinTableReq, LeaveTableReq, PlayActionReq, TableRef } from '@okey101/shared';
 import { supabase } from './supabase';
 
-export interface WalletState { balance: number; dailyBonus: number; dailyBonusAvailable: boolean }
+export interface WalletState { balance: number; dailyBonus: number; dailyBonusAvailable: boolean; unlimited?: boolean }
 export interface DailyBonusResult { balance: number; claimed: boolean; dailyBonus: number }
 
 export class ApiError extends Error {
@@ -31,7 +31,7 @@ export const api = {
   joinTable: (d: JoinTableReq) => call<JoinTableReq, TableRef>('join_table', d),
   findTable: (d: FindTableReq) => call<FindTableReq, TableRef>('find_table', d),
   createBotTable: (d: { name: string; settings?: import('@okey101/engine').TableSettings }) => call<{ name: string; settings?: import('@okey101/engine').TableSettings }, TableRef>('create_bot_table', d),
-  getWallet: () => call<Record<string, never>, WalletState>('wallet', {}),
+  getWallet: (name: string) => call<{ name: string }, WalletState>('wallet', { name }),
   claimDailyBonus: () => call<Record<string, never>, DailyBonusResult>('daily_bonus', {}),
   leaveTable: (d: LeaveTableReq) => call<LeaveTableReq, { ok: true }>('leave_table', d),
   play: (tableId: string, action: Action) => call<PlayActionReq, { ok: true; serverNow: number }>('play', { tableId, action }),
