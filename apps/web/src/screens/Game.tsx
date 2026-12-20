@@ -12,7 +12,7 @@ import type { TableState } from '../hooks/useTable';
 import { useServerClock } from '../hooks/useTable';
 import { useToast } from '../components/Toast';
 import { TileBack, TileView } from '../components/Tile';
-import { Rack, reconcile, sortedMeldOrder, sortedOrder } from '../components/Rack';
+import { Rack, reconcile, sortedMeldOrder, sortedOrder, sortedPairsOrder } from '../components/Rack';
 import { ScoreBoard } from '../components/ScoreBoard';
 import { bestOpening } from '../game/count';
 import { groupPossible, insertAt, resolveGroup, toInput, tryAppend, type Pick, type Resolved } from '../game/staging';
@@ -335,7 +335,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
       <div className="topbar">
         <span className="status">{t('game.hand', { n: hand.handNumber, total: settings.hands })}</span>
         <span className="row" style={{ gap: 6 }}>{t('game.okey')} <TileView tile={okeyTile} size="xs" /></span>
-        {me && <span>{t('game.handValue', { v: fmt(handValue) })}</span>}
+        
         {count && <span className="count">Açılış: <b>{count.points} / {seriesThreshold}</b> · {count.pairs} çift</span>}
         {me?.opened === 'none' && <span>{t('game.threshold', { v: fmt(seriesThreshold) })}</span>}
         <span className="spacer" />
@@ -407,7 +407,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             <div className={`newgroup ${drag?.active && drag.overGroup === 'new' ? 'hot' : ''}`} data-drop="new">{t('game.newGroup')}</div>
             <span className="spacer" />
             <span className={`hint ${staged && !staged.complete && stage.groups.length ? 'warn' : ''}`}>{staged && !staged.complete && stage.groups.length ? t('game.stagedInvalid') : stagedText}</span>
-            <button className="tbtn sm" disabled={busy || !staged?.meets} onClick={() => confirmStage()}>{t('game.openConfirm')}</button>
+            <button className="tbtn sm" disabled={busy || !staged?.meets} onClick={() => confirmStage()}>{stage.mode === 'open' ? 'ELİ AÇ' : 'MASAYA KOY'}</button>
             <button className="tbtn danger sm" disabled={busy} onClick={takeBack} title={stage.mode === 'open' ? t('game.takeBackWarn') : undefined}>{t('game.takeBack')}{stage.mode === 'open' ? ' (+101)' : ''}</button>
           </div>
         )}
@@ -427,7 +427,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
             {me && me.opened !== 'none' && <button className="tbtn sm" disabled={busy} onClick={startLay}>{t('game.layStart')}</button>}
             <button className="tbtn sm" disabled={busy || !single} onClick={doDiscard}>{t('game.discard')}</button>
           </>}
-          {settings.assisted !== false && <button className="tbtn ghost sm" onClick={() => setOrder(sortedMeldOrder(rackTiles, bestOpening(rackTiles, mctx).groups, hand.okey.number))} title="Geçerli perleri gruplandır ve aralarına boşluk koy">Per Diz</button>}
+          {settings.assisted !== false && <><button className="tbtn ghost sm" onClick={() => setOrder(sortedMeldOrder(rackTiles, bestOpening(rackTiles, mctx).groups, hand.okey.number))}>PER DİZ</button><button className="tbtn ghost sm" onClick={() => setOrder(sortedPairsOrder(rackTiles, hand.okey.number))}>ÇİFT DİZ</button></>}
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'color', hand.okey.number))} title="Renge göre diz">Renk</button>
           <button className="tbtn ghost sm" onClick={() => setOrder(sortedOrder(rackTiles, 'number', hand.okey.number))} title="Sayıya göre diz">Sayı</button>
         </div>
