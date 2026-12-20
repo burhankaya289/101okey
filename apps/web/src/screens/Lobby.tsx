@@ -39,7 +39,7 @@ export function Lobby({ tableId, table, user }: { tableId: string; table: TableD
           </div>
         </div>
         <p className="muted">{t('lobby.players', { n: table.seats.length })} · {table.seats.length < 4 ? t('lobby.waiting') : t('lobby.starting')}</p>
-        <div className="fee-note">🪙 Giriş: <b>100 jeton / oyuncu</b> · Masadaki ödül: <b>{(table.coinPool ?? table.seats.length * 100).toLocaleString('tr-TR')} jeton</b></div>
+        <div className="fee-note">🪙 Giriş: <b>{(table.settings.tableFee ?? 100).toLocaleString('tr-TR')} jeton / oyuncu</b> · Masadaki ödül: <b>{(table.coinPool ?? table.seats.length * (table.settings.tableFee ?? 100)).toLocaleString('tr-TR')} jeton</b></div>
         <div className="seats">
           {[0, 1, 2, 3].map((i) => {
             const s = table.seats[i];
@@ -50,6 +50,9 @@ export function Lobby({ tableId, table, user }: { tableId: string; table: TableD
           <div className="chips">
             <span className="chip">{table.settings.mode === 'teams' ? t('create.mode.teams') : t('create.mode.single')}</span>
             <span className="chip">{table.settings.hands} el</span>
+            <span className="chip">{table.settings.assisted === false ? "Yardımsız" : "Yardımlı"}</span>
+            <span className="chip">{table.settings.doubling ? "Katlamalı" : "Katlamasız"}</span>
+            <span className="chip">{(table.settings.tableFee ?? 100).toLocaleString("tr-TR")} jeton</span>
             <span className="chip">{table.settings.turnSeconds} sn</span>
             {rules.length === 0 ? <span className="chip">{t('lobby.noRules')}</span> : rules.map((k) => <span className="chip" key={k} title={t(`rule.${k}.desc`)}>{k.toUpperCase()} {t(`rule.${k}`)}</span>)}
           </div>
