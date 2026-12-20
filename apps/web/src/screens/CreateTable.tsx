@@ -16,13 +16,13 @@ export function CreateTable({ user }: { user: AppUser }) {
   void user;
   const nav = useNavigate();
   const [s, setS] = useState<TableSettings>(structuredClone(DEFAULT_SETTINGS));
-  const [isPublic, setPublic] = useState(true);
+  const [opponentMode, setOpponentMode] = useState<'live'|'private'|'ai'>('live');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const up = (patch: Partial<TableSettings>) => setS((old) => ({ ...old, ...patch }));
   const submit = async () => {
     setBusy(true); setError(null);
-    try { const r = await api.createTable({ name: getStoredName(), settings: s, isPublic }); nav(`/t/${r.tableId}`); }
+    try { const r = opponentMode === 'ai' ? await api.createBotTable({ name: getStoredName(), settings: s }) : await api.createTable({ name: getStoredName(), settings: s, isPublic: opponentMode === 'live' }); nav(`/t/${r.tableId}`); }
     catch (e) { setError(errMessage(e)); setBusy(false); }
   };
   return <div className="page"><div className="column">
@@ -36,7 +36,7 @@ export function CreateTable({ user }: { user: AppUser }) {
     <label className="field"><span>MASA GİRİŞ ÜCRETİ (JETON / OYUNCU)</span><input className="input" type="number" min="10" max="100000" step="10" value={s.tableFee} onChange={(e) => up({tableFee:Math.min(100000,Math.max(10,Math.round(Number(e.target.value)||10)))})}/><small className="muted">Her oyuncu bu miktarı öder. Dört kişilik masada toplam ödül 4 katıdır.</small></label>
     <div className="field"><span>TUR SÜRESİ</span><Seg value={s.turnSeconds} options={[20,30,45,60].map(v=>({v,label:`${v} sn`}))} onChange={(turnSeconds)=>up({turnSeconds})}/></div>
     {s.mode === 'teams' && <div className="field"><span>EŞLİ BİTİŞ ÖDÜLÜ</span><Seg value={s.finishReward} options={[{v:'finisher',label:'Biten -101 alır'},{v:'opponents',label:'Rakip takım +101 yer'}]} onChange={(finishReward)=>up({finishReward})}/></div>}
-    <div className="field"><span>MASA TÜRÜ</span><Seg value={isPublic?'public':'private'} options={[{v:'public',label:'Herkese Açık'},{v:'private',label:'Özel (Kodla)'}]} onChange={(v)=>setPublic(v==='public')}/></div>
+    <div className="field"><span>RAKİP TÜRÜ</span><Seg value={opponentMode} options={[{v:'live',label:'Canlı Oyuncular'},{v:'ai',label:'YZ Rakipler'},{v:'private',label:'Özel Masa'}]} onChange={setOpponentMode}/><small className="muted">Özel masa kodla paylaşılır. YZ masasında 3 yapay zekâ rakip bulunur.</small></div>
     <div className="field"><span>EK 101 KURALLARI</span>
       <Toggle value={s.rules.k1} onChange={v=>up({rules:{...s.rules,k1:v}})} label="İlk tur yandan alma yok" detail="İlk tur boyunca oyuncular yalnızca desteden taş çeker."/>
       <Toggle value={s.rules.k2} onChange={v=>up({rules:{...s.rules,k2:v}})} label="Yandan açtırma cezası" detail="Yandan alınan taşla açtırma cezası uygulanır."/>
