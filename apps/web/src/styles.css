@@ -564,3 +564,23 @@ body { background:radial-gradient(ellipse at 50% -15%,#54329a 0%,#241344 42%,#12
 .game .stock .draw-source{cursor:grab;touch-action:none;}
 .game .rack .slot{touch-action:pan-y;}
 @media(max-width:760px){.game .meld-board{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) minmax(100px,.75fr);}.game .center{padding:5px!important}.game .meld-area-content{padding:6px}.game .meld-area>header{padding:5px 8px}}
+
+
+/* Larger table display: opening zones span the full playing surface. */
+.game .table{grid-template-columns:130px minmax(0,1fr) 130px!important;grid-template-rows:94px minmax(250px,1fr)!important;}
+.game .center{grid-column:1 / -1!important;grid-row:2!important;padding:8px 142px 14px!important;min-height:280px!important;overflow:hidden!important;}
+.game .meld-board{height:100%!important;min-height:250px!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:14px!important;}
+.game .meld-area{min-height:0!important;}
+.game .meld-area-content{flex:1!important;min-height:180px!important;align-content:flex-start!important;overflow:auto!important;padding:12px!important;}
+.game .meld-area .meldgroup{width:100%!important;}
+.game .meld-area .meld-list{width:100%!important;gap:9px!important;}
+.game .meld-area .meld{flex-wrap:nowrap!important;max-width:100%!important;}
+.game .meld-area .meld .tile{width:clamp(25px,2.7vw,42px)!important;height:clamp(36px,3.9vw,58px)!important;}
+.game .seat-left,.game .seat-right{z-index:3!important;}
+.game .seat-top{grid-row:1!important;}
+.game .corner.tl{left:145px!important;top:8px!important;}
+.game .corner.tr{right:145px!important;top:8px!important;}
+.game .stock{gap:8px!important;}
+.game .stock .draw-source{touch-action:manipulation!important;}
+@media(max-width:900px){.game .table{grid-template-columns:72px minmax(0,1fr) 72px!important;grid-template-rows:105px minmax(220px,1fr)!important}.game .center{padding:6px 78px 10px!important}.game .meld-board{grid-template-columns:1fr!important;grid-template-rows:minmax(120px,1fr) minmax(100px,.8fr)!important}.game .meld-area-content{min-height:90px!important}}
+@media(max-width:640px){.game .table{grid-template-columns:44px minmax(0,1fr) 44px!important;grid-template-rows:100px minmax(200px,1fr)!important}.game .center{padding:4px 48px 8px!important}.game .meld-area .meld .tile{width:24px!important;height:34px!important}}
