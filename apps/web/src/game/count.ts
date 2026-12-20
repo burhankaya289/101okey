@@ -32,13 +32,13 @@ export function bestOpening(rack: Tile[], ctx: MeldContext): CountResult {
     // enumerate windows [a, b] of numbers 1..13 of length 3..13; each number either present (pick a copy) or filled by joker
     for (let a = 1; a <= 13; a++) {
       for (let b = a + 2; b <= 13; b++) {
-        let jokersNeeded = 0; const idx: number[] = []; const jok: number[] = [];
+        let jokersNeeded = 0;
         let ok = true;
         const order: { tile: Tile; joker: boolean }[] = [];
         for (let x = a; x <= b; x++) {
           const copies = byNum.get(x);
-          if (copies && copies.length) { idx.push(copies[0]); order.push({ tile: rack[copies[0]], joker: false }); }
-          else { jokersNeeded++; if (jokersNeeded > okeyIdx.length) { ok = false; break; } const j = okeyIdx[jokersNeeded - 1]; jok.push(j); order.push({ tile: rack[j], joker: true }); }
+          if (copies && copies.length) { order.push({ tile: rack[copies[0]], joker: false }); }
+          else { jokersNeeded++; if (jokersNeeded > okeyIdx.length) { ok = false; break; } const j = okeyIdx[jokersNeeded - 1]; order.push({ tile: rack[j], joker: true }); }
         }
         if (!ok) continue;
         if (b - a + 1 - jokersNeeded < 1) continue;
