@@ -253,26 +253,29 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
     setSelectedId((s) => (s === id ? null : id));
   };
   const startOpen = async () => {
-    if (!(await play({ type: 'startOpen' }))) return;
-    setSelectedId(null);
-    // Automatically collect every valid opening meld; the player no longer has to tap tiles one by one.
+    if (busy || !myTurn || hand.phase !== 'act') return;
     let groups: Pick[][] = [];
     if (me?.declaredPairs) {
       const buckets = new Map<string, Tile[]>();
       for (const tile of rackTiles) {
-        const id = identityOf(tile, hand.okey);
-        const key = `${id.color}:${id.number}`;
-        const list = buckets.get(key) ?? [];
-        list.push(tile);
-        buckets.set(key, list);
+        const identity = identityOf(tile, hand.okey);
+        const key = `${identity.color}:${identity.number}`;
+        const list = buckets.get(key) ?? []; list.push(tile); buckets.set(key, list);
       }
-      for (const list of buckets.values()) {
-        for (let i = 0; i + 1 < list.length; i += 2) groups.push(list.slice(i, i + 2).map((tile) => ({ tile, joker: isOkeyTile(tile, hand.okey) })));
-      }
+      for (const list of buckets.values()) for (let i = 0; i + 1 < list.length; i += 2) groups.push(list.slice(i, i + 2).map((tile) => ({ tile, joker: isOkeyTile(tile, hand.okey) })));
     } else {
       groups = bestOpening(rackTiles, mctx).groups.map((ids) => ids.map((id) => pickOf(id)));
     }
-    setStage({ mode: 'open', groups });
+    const resolved = groups.map((group) => resolveGroup(group, mctx)).filter((item): item is Resolved => !!item);
+    const allPairs = resolved.length > 0 && resolved.every((item) => item.kind === 'pair');
+    const allSeries = resolved.length > 0 && resolved.every((item) => item.kind !== 'pair');
+    const points = resolved.reduce((sum, item) => sum + (item.kind === 'pair' ? 0 : item.points), 0);
+    const kind = allPairs ? 'pairs' : allSeries ? 'series' : null;
+    const meets = kind === 'pairs' ? resolved.length >= pairThreshold : kind === 'series' && points >= seriesThreshold;
+    if (!kind || !meets) { toast('Açmak için yeterli geçerli per bulunamadı.'); return; }
+    if (!(await play({ type: 'startOpen' }))) return;
+    await play({ type: 'open', kind, melds: resolved.map(toInput) });
+    setStage(null); setSelectedId(null);
   };
   const startLay = () => { setStage({ mode: 'lay', groups: [] }); setSelectedId(null); };
   const takeBack = async () => {
@@ -348,7 +351,7 @@ export function Game({ tableId, user, state }: { tableId: string; user: AppUser;
   else hint = t('game.actPhase');
 
   const secondsToNext = view.nextHandAt ? Math.ceil((view.nextHandAt - now) / 1000) : null;
-  const ghostTile = drag?.active ? rackTiles.find((x) => x.id === drag.id) : undefined;
+  const ghostTile = drag?.active ? (rackTiles.find((x) => x.id === drag.id) ?? stage?.groups.flat().find((p) => p.tile.id === drag.id)?.tile) : undefined;
   const stagedText = staged ? (staged.kind === 'pairs' ? t('game.stagedPairs', { n: staged.resolved.length, t: pairThreshold }) : t('game.stagedTotal', { v: fmt(staged.points), t: fmt(seriesThreshold) })) : '';
 
   return (
